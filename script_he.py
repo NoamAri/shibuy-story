@@ -5,17 +5,17 @@ SCENES = [
         ("שִׁיבּוּי היא מילה יפנית שמתארת יופי שקט.", "ʃibˈui hˈi milˈa japanˈit ʃemetaʔˈeʁet jˈofi ʃakˈet.", 0.4),
         ("פשוט, אבל לא דַּל. מְאֻפָּק. טבעי.", "paʃˈut, avˈal lo dˈal. meʔupˈak. tivʔˈi.", 0.4),
         ("משהו שלא תופס את העין, אלא מתגלה לאט, ככל שמסתכלים עליו יותר.", "mˈaʃehu ʃelˈo tofˈes et haʔˈajin, elˈa mitɡalˈe leʔˈat, kexˈol ʃemistaklˈim alˈav jotˈeʁ.", 0.45),
-        ("אחד האנשים שחיו אותה בִּמְלוֹאָהּ היה נזיר זן בשם רְיוֹקָאן.", "ehˈad haʔanaʃˈim ʃexajˈu otˈa bimloʔˈa hajˈa nazˈiʁ zˈen beʃˈem ʁjˈokan.", 0.3),
+        ("אחד האנשים שחיו אותה בִּמְלוֹאָהּ היה נזיר זֶן בשם רְיוֹקָאן.", "ehˈad haʔanaʃˈim ʃexajˈu otˈa bimloʔˈa hajˈa nazˈiʁ zˈen beʃˈem ʁjˈokan.", 0.3),
     ]),
     ("birth", [
         ("באמצע המאה השְׁמוֹנֶה עֶשְׂרֵה, בעיר נמל לחוף ים יפן, נולד ילד למשפחה עשירה.", "beʔemʦˈa hamˈeʔa haʃmonˈe esʁˈe, beʔˈiʁ nemˈal lexˈof jˈam japˈan, nolˈad jˈeled lemiʃpaxˈa aʃiʁˈa.", 0.3),
         ("הוא היה הבן הַבְּכוֹר. היורש.", "hˈu hajˈa habˈen habexˈoʁ. hajoʁˈeʃ.", 0.4),
-        ("בסביבות גיל שְׁמוֹנֶה עֶשְׂרֵה, הוא עזב הכול, והפך לנזיר זן.", "bisvivˈot ɡˈil ʃmonˈe esʁˈe, hˈu azˈav hakˈol, vehafˈax lenazˈiʁ zˈen.", 0.4),
+        ("בסביבות גיל שְׁמוֹנֶה עֶשְׂרֵה, הוא עזב הכול, והפך לנזיר זֶן.", "bisvivˈot ɡˈil ʃmonˈe esʁˈe, hˈu azˈav hakˈol, vehafˈax lenazˈiʁ zˈen.", 0.4),
         ("הוא קיבל את השם רְיוֹקָאן טַאיְגוּ.", "hˈu kibˈel et haʃˈem ʁjˈokan tˈaiɡu.", 0.3),
         ("רְיוֹקָאן: טוב, וּרְחַב לֵב. טַאיְגוּ: הַשּׁוֹטֶה הגדול.", "ʁjˈokan: tˈov, veʁexˈav lˈev. tˈaiɡu: haʃotˈe haɡadˈol.", 0.3),
     ]),
     ("road", [
-        ("אחרי יותר מעשור של אימון אצל מורה זן, הוא לא לקח שום תפקיד.", "axaʁˈej jotˈeʁ meʔasˈoʁ ʃel imˈun ˈeʦel moʁˈe zˈen, hˈu lo lakˈax ʃˈum tafkˈid.", 0.35),
+        ("אחרי יותר מעשור של אימון אצל מורה זֶן, הוא לא לקח שום תפקיד.", "axaʁˈej jotˈeʁ meʔasˈoʁ ʃel imˈun ˈeʦel moʁˈe zˈen, hˈu lo lakˈax ʃˈum tafkˈid.", 0.35),
         ("הוא יצא לדרך: נזיר נודד, עם קַעֲרַת נדבות.", "hˈu jaʦˈa ladˈeʁex: nazˈiʁ nodˈed, im kaʔaʁˈat nedavˈot.", 0.3),
     ]),
     ("hut", [
