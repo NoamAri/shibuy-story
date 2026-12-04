@@ -43,7 +43,8 @@ export const Hook: React.FC<SP> = ({ t }) => {
 };
 
 // ======================= DAY: the train =======================
-const Pill: React.FC<{ s: string; x: number; y: number; p: number }> = ({ s, x, y, p }) => (
+// (removed: pill labels read like chat bubbles)
+const _Pill: React.FC<{ s: string; x: number; y: number; p: number }> = ({ s, x, y, p }) => (
   <div style={{ position: 'absolute', right: W - x, top: y - 46, height: 70, padding: '0 36px', borderRadius: 35, background: 'rgba(251,248,242,0.92)',
     fontFamily: SANS, fontSize: 32, color: B.ink, display: 'flex', alignItems: 'center', boxShadow: '0 10px 30px rgba(60,40,20,0.08)',
     opacity: clamp(p * 1.5), transform: `translateY(${(1 - p) * 30}px) scale(${lerp(0.9, 1, p)})` }}>{s}</div>
@@ -118,10 +119,13 @@ export const Day: React.FC<SP> = ({ t }) => {
         </g>
       </Svg>
       <Leak t={t} strength={0.35} x={0.75} y={0.32} />
-      <Words text={CAPS.day[0]} t={t} t0={at(n, 0) - 0.2} y={250} size={76} lh={88} out={at(n, 1) + 3.6} />
-      {[['Morning trains', 0], ['Office air', 0.3], ['Long conversations', 0.55]].map(([w, f], i) => (
-        <Pill key={i} s={w as string} x={1000} y={1150 + i * 95} p={spr(t, at(n, 1, f as number) - 0.05, 10, 0.7)} />
+      <Words text={CAPS.day[0]} t={t} t0={at(n, 0) - 0.2} y={250} size={76} lh={88} out={at(n, 1) - 0.35} />
+      {[['Morning trains.', 0, 0.3], ['Office air.', 0.3, 0.55], ['Long conversations.', 0.55, 2]].map(([w, f, f2], i) => (
+        <Words key={i} text={w as string} t={t} t0={at(n, 1, f as number) - 0.05} y={290} size={80} italic color={B.sageD} stagger={0.1}
+          out={(f2 as number) > 1 ? 1e9 : at(n, 1, f2 as number) - 0.2} />
       ))}
+      <div style={{ position: 'absolute', left: CX - 60, width: 120, top: 340, height: 2, background: B.sageD, opacity: 0.5 * R(t, at(n, 1) - 0.1, 0.6),
+        transform: `scaleX(${R(t, at(n, 1) - 0.1, 0.8, 'out')})` }} />
     </AbsoluteFill>
   );
 };
