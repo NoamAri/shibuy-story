@@ -11,14 +11,16 @@ let DEFS;
 const ORDER = ['open', 'monk', 'noise', 'ugai', 'product', 'ritual', 'blends', 'end'].filter(n => TIM[n]);
 const END_HOLD = 3.0;
 const IMG = 'brand/img/';
+const EN = (typeof CAPS !== 'undefined' && CAPS._lang === 'en');
+const L = (he, en) => EN ? en : he;
 
 // ---------- helpers ----------
 function at(name, i, f = 0) { const tm = TIM[name]; return tm.cues[i] + tm.durs[i] * f; }
 function endOf(name, i) { const tm = TIM[name]; return tm.cues[i] + tm.durs[i]; }
 function bg(root, fill) { return el('rect', { width: W, height: H, fill }, root); }
 function zoomTo(e, k, cx, cy) { T(e, cx * (1 - k), cy * (1 - k), k); }
-function rtl(e) { e.setAttribute('direction', 'rtl'); return e; }
-function htext(p, s, x, y, o = {}) { return rtl(text(p, s, x, y, Object.assign({ font: FONT.he, size: 56, weight: 400, fill: B.ink }, o))); }
+function rtl(e) { if (!EN) e.setAttribute('direction', 'rtl'); return e; }
+function htext(p, s, x, y, o = {}) { return rtl(text(p, s, x, y, Object.assign({ font: EN ? FONT.cg : FONT.he, size: 56, weight: EN ? 500 : 400, fill: B.ink }, o))); }
 function image(p, file, x, y, w, h, o = {}) {
   return el('image', Object.assign({ href: IMG + file, x, y, width: w, height: h, preserveAspectRatio: 'xMidYMid slice' }, o), p);
 }
@@ -26,8 +28,8 @@ function pill(p, s, x, y, o = {}) {
   const grp = g(p);
   const size = o.size || 32, w = o.w || (s.length * size * .56 + 96);
   el('rect', { x: x - w / 2, y: y - 30, width: w, height: 60, rx: 30, fill: o.bg || '#FBF8F2', opacity: o.bgo === undefined ? .9 : o.bgo }, grp);
-  el('circle', { cx: x + w / 2 - 30, cy: y, r: 6, fill: o.dot || B.sageD }, grp);
-  rtl(text(grp, s, x - 10, y + 11, { font: FONT.hs, size, weight: 400, fill: o.fill || B.ink, anchor: 'middle' }));
+  el('circle', { cx: EN ? x - w / 2 + 30 : x + w / 2 - 30, cy: y, r: 6, fill: o.dot || B.sageD }, grp);
+  rtl(text(grp, s, EN ? x + 10 : x - 10, y + 11, { font: FONT.hs, size, weight: 400, fill: o.fill || B.ink, anchor: 'middle' }));
   return grp;
 }
 function radial(id, stops) {
@@ -138,8 +140,8 @@ SC.open = {
     s.kanji = text(s.cam, '渋', 960, 700, { font: FONT.brush, size: 820, fill: B.ink });
     s.mark = ensoMark(s.cam, 330); T(s.mark.root, 960, 430);
     s.wm = wordmark(s.cam, 975, 720, 92, { weight: 300 });
-    s.t1 = htext(s.cam, 'יופי שקט', 960, 840, { size: 62, weight: 400 });
-    s.t2 = rtl(text(s.cam, 'פשוט  ·  מאופק  ·  עמוק', 960, 905, { font: FONT.hs, size: 32, weight: 300, fill: B.sageD, ls: 2 }));
+    s.t1 = htext(s.cam, L('יופי שקט', 'Quiet beauty'), 960, 840, EN ? { size: 70, weight: 400, italic: true } : { size: 62, weight: 400 });
+    s.t2 = rtl(text(s.cam, L('פשוט  ·  מאופק  ·  עמוק', 'SIMPLE   ·   SUBTLE   ·   DEEP'), 960, 905, EN ? { font: FONT.cg, size: 28, weight: 500, fill: B.sageD, ls: 7 } : { font: FONT.hs, size: 32, weight: 300, fill: B.sageD, ls: 2 }));
   },
   draw(t) {
     const s = this, n = 'open', D = s.dur;
@@ -321,8 +323,8 @@ SC.ugai = {
     s.dim = el('rect', { width: W, height: H, fill: B.warm, opacity: 0 }, root);
     s.title = g(root);
     s.jp = vertJP(s.title, 'うがい', 1240, 250, 150, { fill: B.ink });
-    htext(s.title, 'אוּגַאי', 760, 520, { size: 120, weight: 400 });
-    text(s.title, 'ugai  ·  gargling on coming home', 760, 600, { font: FONT.cg, size: 36, italic: true, fill: B.sageD, ls: 1 });
+    htext(s.title, L('אוּגַאי', 'ugai'), 760, 520, EN ? { size: 150, weight: 400, italic: true } : { size: 120, weight: 400 });
+    text(s.title, L('ugai  ·  gargling on coming home', 'GARGLING ON COMING HOME'), 760, 600, EN ? { font: FONT.cg, size: 28, fill: B.sageD, ls: 7, weight: 500 } : { font: FONT.cg, size: 36, italic: true, fill: B.sageD, ls: 1 });
     // threshold: outside / inside
     s.split = g(root);
     el('rect', { x: 0, y: 0, width: 960, height: H, fill: '#B3BBBF' }, s.split);
@@ -372,18 +374,18 @@ SC.product = {
     image(s.cam, '01_hero_bottle_stone_countertop.jpg', PX, 0, 1376 * PS, 1080);
     linear('gShadeR', [[0, '#000', 0], [1, '#000', .0]], 1, 0);
     s.bug = g(root);
-    const m = ensoMark(s.bug, 60); T(m.root, 1820, 92); s.bugMark = m;
-    wordmark(s.bug, 1760, 104, 36, { anchor: 'end' });
+    const m = ensoMark(s.bug, 58); T(m.root, 1834, 92); s.bugMark = m;
+    wordmark(s.bug, 1786, 104, 34, { anchor: 'end' });
     s.head = g(root);
-    htext(s.head, 'שטיפת גרון יומית', 1490, 210, { size: 68, weight: 400 });
-    text(s.head, 'DAILY THROAT RINSE', 1490, 262, { font: FONT.cg, size: 26, ls: 7, fill: '#4c5a50', weight: 500 });
-    s.pills = [['0% אלכוהול', 340], ['בלי צריבה', 415], ['עדינה לכל המשפחה', 490]].map(([w, y]) => pill(root, w, 1490, y, { size: 30, w: 330 }));
+    htext(s.head, L('שטיפת גרון יומית', 'Daily Throat Rinse'), 1460, 214, EN ? { size: 70, weight: 400 } : { size: 68, weight: 400 });
+    text(s.head, L('DAILY THROAT RINSE', 'INSPIRED BY JAPANESE UGAI'), EN ? 1460 : 1490, 262, { font: FONT.cg, size: 24, ls: 6, fill: '#4c5a50', weight: 500 });
+    s.pills = [[L('0% אלכוהול', '0% alcohol'), 340], [L('בלי צריבה', 'No sting'), 415], [L('עדינה לכל המשפחה', 'Gentle for the whole family'), 490]].map(([w, y]) => pill(root, w, EN ? 1460 : 1490, y, EN ? { size: 26, w: 400 } : { size: 30, w: 330 }));
     s.lbl = g(root);
     s.l1 = el('path', { d: '', stroke: B.ink, 'stroke-width': 2, fill: 'none' }, s.lbl);
     s.l2 = el('path', { d: '', stroke: B.ink, 'stroke-width': 2, fill: 'none' }, s.lbl);
     s.d1 = el('circle', { r: 6, fill: B.sageD }, s.lbl); s.d2 = el('circle', { r: 6, fill: B.sageD }, s.lbl);
-    s.tx1 = htext(s.lbl, 'בקבוק זכוכית', 0, 0, { size: 44, anchor: 'middle' });
-    s.tx2 = htext(s.lbl, 'כוס מזיגה רב־פעמית', 0, 0, { size: 44, anchor: 'middle' });
+    s.tx1 = htext(s.lbl, L('בקבוק זכוכית', 'Glass bottle'), 0, 0, { size: EN ? 46 : 44, anchor: 'middle' });
+    s.tx2 = htext(s.lbl, L('כוס מזיגה רב־פעמית', 'Reusable glass cup'), 0, 0, { size: EN ? 46 : 44, anchor: 'middle' });
   },
   draw(t) {
     const s = this, n = 'product', D = s.dur;
@@ -425,10 +427,10 @@ SC.ritual = {
     s.bub = g(s.cam); s.bubL = Array.from({ length: 22 }, () => el('circle', { r: 4, fill: 'none', stroke: '#7FA2AC', 'stroke-width': 2.4 }, s.bub));
     s.drops = g(s.cam); s.dropL = Array.from({ length: 6 }, () => el('path', { d: 'M0 -14 C 6 -4 8 2 0 8 C -8 2 -6 -4 0 -14 Z', fill: '#A9C6CC' }, s.drops));
     s.breath = el('circle', { cx: 1190, cy: 760, r: 10, fill: 'none', stroke: B.sage, 'stroke-width': 3 }, s.cam);
-    s.steps = [['מוזגים', '1'], ['מגרגרים 20 שניות', '2'], ['יורקים', '3'], ['נושמים', '4']].map(([w, nn], i) => {
-      const grp = g(root), x = 1560 - i * 380;
+    s.steps = [[L('מוזגים', 'Pour'), '1'], [L('מגרגרים 20 שניות', 'Gargle 20 sec'), '2'], [L('יורקים', 'Spit'), '3'], [L('נושמים', 'Breathe'), '4']].map(([w, nn], i) => {
+      const grp = g(root), x = EN ? 360 + i * 400 : 1560 - i * 380;
       text(grp, nn, x, 140, { font: FONT.hs, size: 54, fill: B.ink, weight: 300 });
-      rtl(text(grp, w, x, 192, { font: FONT.hs, size: 30, fill: B.ink, weight: 400 }));
+      rtl(text(grp, w, x, 192, EN ? { font: FONT.cg, size: 34, fill: B.ink, weight: 500, ls: 1 } : { font: FONT.hs, size: 30, fill: B.ink, weight: 400 }));
       const ul = el('line', { x1: x - 70, y1: 216, x2: x + 70, y2: 216, stroke: B.sageD, 'stroke-width': 3, 'stroke-linecap': 'round' }, grp);
       return { grp, ul };
     });
@@ -470,21 +472,21 @@ SC.blends = {
     s.veil = el('rect', { width: W, height: H, fill: '#F1EEE7', opacity: 0 }, root);
     s.tag = g(root);
     text(s.tag, 'IN DEVELOPMENT', 960, 150, { font: FONT.cg, size: 28, ls: 8, fill: B.sageD, weight: 500 });
-    s.items = [['salt', 'מלח ים', 'Sea Salt'], ['tea', 'תה ירוק', 'Green Tea'], ['mint', 'מנטה וקסיליטול', 'Mint · Xylitol'], ['ectoin', 'אקטואין', 'Ectoin'], ['citrus', 'הדרים', 'Citrus']].map(([f, he, en], i) => {
-      const x = 1590 - i * 315, y = 470, grp = g(root);
+    s.items = [['salt', 'מלח ים', 'Sea Salt', 'Clean & mineral'], ['tea', 'תה ירוק', 'Green Tea', 'Soft herbal tea'], ['mint', 'מנטה וקסיליטול', 'Mint & Xylitol', 'Smooth & cool'], ['ectoin', 'אקטואין', 'Ectoin', 'Ultra mild'], ['citrus', 'הדרים', 'Citrus', 'Light citrus']].map(([f, he, en, taste], i) => {
+      const x = EN ? 330 + i * 315 : 1590 - i * 315, y = 470, grp = g(root);
       const inner = g(grp, { transform: `translate(${x} ${y})` });
       const im = g(inner, { 'clip-path': clipCircle(128) });
       image(im, `ing_${f}.jpg`, -140, -140, 280, 280);
       const ring = el('circle', { cx: 0, cy: 0, r: 140, fill: 'none', stroke: B.sage, 'stroke-width': 3 }, inner);
       const hi = el('circle', { cx: 0, cy: 0, r: 154, fill: 'none', stroke: B.sageD, 'stroke-width': 5, opacity: 0 }, inner);
       text(grp, '0' + (i + 1), x, y + 205, { font: FONT.cg, size: 34, fill: B.sageD, weight: 500 });
-      htext(grp, he, x, y + 258, { size: 42 });
-      text(grp, en, x, y + 298, { font: FONT.cg, size: 28, italic: true, fill: '#5b5752' });
+      htext(grp, L(he, en), x, y + 258, { size: EN ? 44 : 42 });
+      text(grp, EN ? taste : en, x, y + 298, { font: FONT.cg, size: 28, italic: true, fill: '#5b5752' });
       return { grp, inner, hi };
     });
     s.vote = g(root);
     el('rect', { x: 760, y: 104, width: 400, height: 64, rx: 32, fill: B.forest }, s.vote);
-    rtl(text(s.vote, 'ההצבעה פתוחה', 960, 148, { font: FONT.hs, size: 32, fill: '#F1EEE7', weight: 400 }));
+    rtl(text(s.vote, L('ההצבעה פתוחה', 'Voting is open'), 960, 148, { font: FONT.hs, size: 32, fill: '#F1EEE7', weight: 400 }));
   },
   draw(t) {
     const s = this, n = 'blends', D = s.dur;
@@ -497,7 +499,7 @@ SC.blends = {
     [.0, .17, .36, .66, .84].forEach((f, i) => {
       const a = R(t, at(n, 1, f) - .1, .7, 'out');
       O(s.items[i].grp, a); T(s.items[i].inner, 0, (1 - a) * 26, 1);
-      s.items[i].inner.setAttribute('transform', `translate(${1590 - i * 315} ${470 + (1 - a) * 26}) scale(${lerp(.9, 1, a).toFixed(3)})`);
+      s.items[i].inner.setAttribute('transform', `translate(${EN ? 330 + i * 315 : 1590 - i * 315} ${470 + (1 - a) * 26}) scale(${lerp(.9, 1, a).toFixed(3)})`);
     });
     const vs = at(n, 2) - .2;
     O(s.vote, R(t, vs, .6, 'out'));
@@ -513,16 +515,16 @@ SC.end = {
     radial('gEndBg', [[0, '#F4F0E9'], [1, '#E6E0D5']]);
     el('rect', { width: W, height: H, fill: 'url(#gEndBg)' }, root);
     s.line = g(root);
-    htext(s.line, 'עשרים שניות של שקט.', 960, 500, { size: 84, weight: 400 });
-    s.line2 = htext(root, 'כל יום.', 960, 610, { size: 84, weight: 400, fill: B.sageD });
+    htext(s.line, L('עשרים שניות של שקט.', 'Twenty seconds of quiet.'), 960, 500, { size: EN ? 96 : 84, weight: 400 });
+    s.line2 = htext(root, L('כל יום.', 'Every day.'), 960, 615, { size: EN ? 96 : 84, weight: 400, fill: B.sageD, italic: EN });
     s.lock = g(root);
     s.mark = ensoMark(s.lock, 230); T(s.mark.root, 670, 450);
     wordmark(s.lock, 1100, 492, 124, { weight: 300 });
     s.sub = g(root);
-    rtl(text(s.sub, 'שטיפת גרון יומית  ·  DAILY THROAT RINSE', 960, 640, { font: FONT.hs, size: 32, weight: 300, fill: '#4c5a50', ls: 1 }));
+    rtl(text(s.sub, L('שטיפת גרון יומית  ·  DAILY THROAT RINSE', 'DAILY THROAT RINSE'), 960, 640, EN ? { font: FONT.cg, size: 30, weight: 500, fill: '#4c5a50', ls: 9 } : { font: FONT.hs, size: 32, weight: 300, fill: '#4c5a50', ls: 1 }));
     s.cta = g(root);
     el('rect', { x: 600, y: 730, width: 720, height: 84, rx: 42, fill: B.forest }, s.cta);
-    rtl(text(s.cta, 'הצטרפו לרשימת ההמתנה  ·  אצווה 001', 960, 784, { font: FONT.hs, size: 36, fill: '#F1EEE7', weight: 400 }));
+    rtl(text(s.cta, L('הצטרפו לרשימת ההמתנה  ·  אצווה 001', 'Join the waitlist   ·   Batch 001'), 960, 784, EN ? { font: FONT.sans, size: 32, fill: '#F1EEE7', weight: 400, ls: 1 } : { font: FONT.hs, size: 36, fill: '#F1EEE7', weight: 400 }));
   },
   draw(t) {
     const s = this, n = 'end', D = s.dur;
@@ -550,12 +552,12 @@ function init() {
   });
   CAPG = g(svg);
   CAPR = el('rect', { rx: 28, fill: '#FBF8F2', opacity: .86 }, CAPG);
-  CAPT = [0, 1].map(() => el('text', { 'font-family': FONT.hs, 'font-size': 40, 'font-weight': 400, fill: B.ink, 'text-anchor': 'middle', direction: 'rtl' }, CAPG));
+  CAPT = [0, 1].map(() => el('text', EN ? { 'font-family': FONT.sans, 'font-size': 36, 'font-weight': 400, fill: B.ink, 'text-anchor': 'middle', 'letter-spacing': .3 } : { 'font-family': FONT.hs, 'font-size': 40, 'font-weight': 400, fill: B.ink, 'text-anchor': 'middle', direction: 'rtl' }, CAPG));
   FADEI = el('rect', { width: W, height: H, fill: B.paper, opacity: 0 }, svg);
   FADEO = el('rect', { width: W, height: H, fill: B.paper, opacity: 0 }, svg);
 }
 function splitCap(s) {
-  if (s.length <= 44) return [s];
+  if (s.length <= (EN ? 58 : 44)) return [s];
   const mid = s.length / 2; let best = -1, bd = 1e9;
   for (let i = 0; i < s.length; i++) if (s[i] === ' ') { const sc = Math.abs(i - mid) - (/[.,:]/.test(s[i - 1]) ? 8 : 0); if (sc < bd) { bd = sc; best = i; } }
   return [s.slice(0, best), s.slice(best + 1)];

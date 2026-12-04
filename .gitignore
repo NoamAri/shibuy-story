@@ -16,3 +16,9 @@ timings_brand.json
 captions_brand.json
 concat_brand.txt
 video_brand.mp4
+audio_brand_en/
+scenes_brand_en/
+timings_brand_en.json
+captions_brand_en.json
+concat_brand_en.txt
+video_brand_en.mp4
