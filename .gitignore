@@ -22,3 +22,9 @@ timings_brand_en.json
 captions_brand_en.json
 concat_brand_en.txt
 video_brand_en.mp4
+audio_ad/
+scenes_ad/
+timings_ad.json
+captions_ad.json
+concat_ad.txt
+video_ad.mp4

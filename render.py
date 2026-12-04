@@ -1,5 +1,6 @@
 """Render scenes to MP4 by drawing each frame in headless Chromium.
-Env: TIMINGS (json), SCENES_JS, OUTDIR, CAPTIONS (json, Hebrew version), CHROME_PATH (optional)."""
+Env: TIMINGS (json), SCENES_JS, OUTDIR, CAPTIONS (json, Hebrew version), CHROME_PATH (optional),
+     STAGE (WxH, default 1920x1080), END_HOLD (seconds added to the last scene, default 3)."""
 import asyncio, json, sys, math, subprocess, os, time
 from pathlib import Path
 from playwright.async_api import async_playwright
@@ -12,14 +13,16 @@ css = [FS / p for p in ["newsreader/300.css", "newsreader/300-italic.css", "news
                         "inter/400.css", "inter/500.css", "yuji-boku/400.css", "zen-kurenaido/400.css", "heebo/400.css", "heebo/500.css",
                         "frank-ruhl-libre/400.css", "frank-ruhl-libre/500.css", "noto-serif-jp/400.css"]]
 css += [FS / p for p in ["cormorant-garamond/300.css", "cormorant-garamond/400.css", "cormorant-garamond/500.css", "cormorant-garamond/400-italic.css", "frank-ruhl-libre/300.css", "heebo/300.css"] if (FS / p).exists()]
+SW, SH = (int(v) for v in os.environ.get("STAGE", "1920x1080").split("x"))
+END_HOLD = float(os.environ.get("END_HOLD", "3.0"))
 TIM = json.load(open(HERE / TF))
 CAPS = json.load(open(HERE / CAPF)) if CAPF else {}
 html = f"""<!DOCTYPE html><html><head><meta charset="utf-8">
 {''.join(f'<link rel="stylesheet" href="{c.as_uri()}">' for c in css)}
-<style>html,body{{margin:0;background:#F2EBDF;overflow:hidden}}#stage{{width:1920px;height:1080px;position:relative;overflow:hidden}}
+<style>html,body{{margin:0;background:#F2EBDF;overflow:hidden}}#stage{{width:{SW}px;height:{SH}px;position:relative;overflow:hidden}}
 svg{{position:absolute;left:0;top:0}}.grain{{position:absolute;inset:0;background:url({(HERE / 'grain.png').as_uri()});opacity:.55;pointer-events:none}}</style>
-</head><body><div id="stage"><svg id="svg" viewBox="0 0 1920 1080" width="1920" height="1080"></svg><div class="grain"></div></div>
-<script>window.TIM={json.dumps(TIM)};window.CAPS={json.dumps(CAPS, ensure_ascii=False)};</script>
+</head><body><div id="stage"><svg id="svg" viewBox="0 0 {SW} {SH}" width="{SW}" height="{SH}"></svg><div class="grain"></div></div>
+<script>window.STAGE_W={SW};window.STAGE_H={SH};window.END_HOLD={END_HOLD};window.TIM={json.dumps(TIM)};window.CAPS={json.dumps(CAPS, ensure_ascii=False)};</script>
 <script src="{(HERE / 'engine.js').as_uri()}"></script><script src="{(HERE / JS).as_uri()}"></script>
 <script>init();</script></body></html>"""
 IDX = HERE / "index_render.html"
@@ -32,7 +35,7 @@ VF = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv42
 async def setup(p):
     kw = {"executable_path": os.environ["CHROME_PATH"]} if os.environ.get("CHROME_PATH") else {}
     b = await p.chromium.launch(**kw)
-    pg = await b.new_page(viewport={"width": 1920, "height": 1080})
+    pg = await b.new_page(viewport={"width": SW, "height": SH})
     msgs = []
     pg.on("pageerror", lambda e: msgs.append("ERR " + str(e)))
     await pg.goto(IDX.as_uri())
@@ -59,7 +62,7 @@ async def render(names):
     async with async_playwright() as p:
         b, pg, msgs = await setup(p)
         for name in names:
-            dur = TIM[name]["duration"] + (3.0 if name == ORDER[-1] else 0)
+            dur = TIM[name]["duration"] + (END_HOLD if name == ORDER[-1] else 0)
             n = math.ceil(dur * FPS)
             tmp = HERE / OUTD / f"{name}.tmp.mp4"
             proc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(FPS), "-c:v", "mjpeg", "-i", "-"] + VF + [str(tmp)], stdin=subprocess.PIPE)

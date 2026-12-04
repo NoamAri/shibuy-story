@@ -1,6 +1,6 @@
 // ---------- core helpers ----------
 const NS = 'http://www.w3.org/2000/svg';
-const W = 1920, H = 1080;
+const W = window.STAGE_W || 1920, H = window.STAGE_H || 1080;
 const C = {
   paper: '#F2EBDF', paper2: '#E8DDCB', cream: '#FBF7F0', sand: '#D9C3A0', sandD: '#BFA37A',
   clay: '#C98E6B', kaki: '#B96F47', pers: '#E39B62', persL: '#F2BE8C', flesh: '#F6D6AE',

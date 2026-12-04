@@ -26,3 +26,15 @@ python brand_pipeline.py        # narration (Ava in English, Hila in Hebrew) -> 
 
 Files: `script_brand_en.py` / `script_brand.py` (English / Hebrew narration and captions), `scenes_brand.js` (8 scenes), `sfx_brand.py` (synthesized sound design), `brand/logo.svg` (the mark as a vector).
 Narration wording avoids medical claims on purpose (no "prevents", "protects" or "kills germs").
+
+## shibui Instagram ad (Reels / Stories, 9:16)
+
+A ~38 s vertical ad focused on the product and the idea: "You wash your hands. Your face. Your hair. But your throat?"
+Built for sound-off viewing (every line is on screen) and for the Reels safe area (key content between y 250 and 1500).
+
+```
+python ad_pipeline.py     # Sonia voice -> 1080x1920 scenes -> beat-driven music + sound design -> "shibui ad (Reels 9x16).mp4"
+```
+
+Files: `ad_script.py` (lines), `scenes_ad.js` (7 scenes), `ad_music.py` (92 BPM bed), `sfx_ad.py`, `synth.py` (shared synth kit).
+`render.py` now takes `STAGE=WxH` and `END_HOLD` so the same engine renders any aspect ratio.
