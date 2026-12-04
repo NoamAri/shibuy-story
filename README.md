@@ -52,3 +52,16 @@ python home_pipeline.py   # Sonia voice -> illustrated scenes -> felt-piano bed 
 Files: `home_script.py`, `scenes_home.js` (8 scenes and the `person()` character rig: side view, IK arms, walk cycle,
 breathing, blinks), `home_music.py` (66 BPM, no drums), `sfx_home.py` (birds, train, door, keys, water, gargle, breath).
 `render.py` accepts a comma-separated `SCENES_JS` (kit first).
+
+### Remotion version (`remotion/`)
+
+The same "Come home" film rebuilt in Remotion (React): spring motion, per-word blur-in text, depth layers with
+out-of-focus foreground branches, a train whip-pan, enso iris reveals, warm light leaks, animated film grain,
+secondary motion on the character (hair, breath), a 3D product card with focus pull and ingredient chips.
+
+```
+python home_pipeline.py --skip-render      # voice, music, sfx -> audio_home/mix.m4a (and timings)
+cd remotion && npm install && ./sync_assets.sh
+CHROME_PATH=/opt/pw-browsers/chromium npx remotion render ComeHome out/come-home.mp4   # or: npx remotion studio
+```
+Remotion is free for individuals and companies up to 3 people; larger companies need a Remotion company license.

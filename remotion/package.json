@@ -1,0 +1,23 @@
+{
+  "name": "shibui-remotion",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render ComeHome out/come-home.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "@remotion/motion-blur": "4.0.548",
+    "@remotion/noise": "4.0.548",
+    "@remotion/light-leaks": "4.0.548",
+    "@remotion/transitions": "4.0.548",
+    "@remotion/fonts": "4.0.548",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3",
+    "@types/react": "19.1.0"
+  }
+}
