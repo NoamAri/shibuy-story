@@ -14,7 +14,7 @@ else:
     from script_brand_en import SCENES
 
 HERE = pathlib.Path(__file__).parent.resolve()
-DEFAULTS = {"he": ("he-IL-HilaNeural", "-12%", "-3Hz"), "en": ("en-US-AvaNeural", "-14%", "-4Hz")}
+DEFAULTS = {"he": ("he-IL-HilaNeural", "-12%", "-3Hz"), "en": ("en-GB-SoniaNeural", "-12%", "-3Hz")}
 VOICE = os.environ.get("BRAND_VOICE", DEFAULTS[LANG][0])
 RATE = os.environ.get("BRAND_RATE", DEFAULTS[LANG][1]); PITCH = os.environ.get("BRAND_PITCH", DEFAULTS[LANG][2])
 SUF = "" if LANG == "he" else "_en"
@@ -35,7 +35,16 @@ async def tts():
             mp3 = AUD / f"{name}_{i}.mp3"
             if mp3.exists() and mp3.stat().st_size > 0:
                 continue
-            await edge_tts.Communicate(h, VOICE, rate=RATE, pitch=PITCH, proxy=proxy).save(str(mp3))
+            tmp = mp3.with_suffix(".part")
+            for attempt in range(5):   # the speech service sometimes drops the connection
+                try:
+                    await edge_tts.Communicate(h, VOICE, rate=RATE, pitch=PITCH, proxy=proxy).save(str(tmp))
+                    break
+                except Exception as e:
+                    print("retry", mp3.name, type(e).__name__, flush=True); await asyncio.sleep(2 + attempt * 2)
+            else:
+                raise SystemExit(f"TTS failed for {mp3.name}")
+            tmp.replace(mp3)   # only complete files get the .mp3 name
             print("tts", mp3.name, flush=True)
 
 
