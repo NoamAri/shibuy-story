@@ -34,3 +34,6 @@ timings_home.json
 captions_home.json
 concat_home.txt
 video_home.mp4
+audio_sci/
+timings_sci.json
+words_sci.json

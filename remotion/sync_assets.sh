@@ -13,3 +13,9 @@ cp $R/timings_home.json src/data/timings.json
 cp $R/captions_home.json src/data/captions.json
 cp $R/audio_home/mix.m4a public/mix.m4a
 echo synced
+# science explainer
+cp $FS/inter/files/inter-latin-{600,700,800}-normal.woff2 public/fonts/
+cp $FS/noto-serif-jp/files/noto-serif-jp-119-400-normal.woff2 public/fonts/
+mkdir -p src/sci/data
+[ -f $R/timings_sci.json ] && cp $R/timings_sci.json src/sci/data/timings.json && cp $R/words_sci.json src/sci/data/words.json && cp $R/audio_sci/mix.m4a public/mix_sci.m4a
+echo synced sci
