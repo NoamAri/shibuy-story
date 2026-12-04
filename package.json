@@ -2,12 +2,16 @@
   "name": "ryokan-video",
   "private": true,
   "dependencies": {
+    "@fontsource/anton": "^5.3.0",
+    "@fontsource/caveat": "^5.3.0",
     "@fontsource/cormorant-garamond": "^5.3.0",
+    "@fontsource/dela-gothic-one": "^5.3.0",
     "@fontsource/frank-ruhl-libre": "*",
     "@fontsource/heebo": "*",
     "@fontsource/inter": "*",
     "@fontsource/newsreader": "*",
     "@fontsource/noto-serif-jp": "*",
+    "@fontsource/space-mono": "^5.3.0",
     "@fontsource/yuji-boku": "*",
     "@fontsource/zen-kurenaido": "*"
   }
