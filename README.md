@@ -36,5 +36,19 @@ Built for sound-off viewing (every line is on screen) and for the Reels safe are
 python ad_pipeline.py     # Sonia voice -> 1080x1920 scenes -> beat-driven music + sound design -> "shibui ad (Reels 9x16).mp4"
 ```
 
-Files: `ad_script.py` (lines), `scenes_ad.js` (7 scenes), `ad_music.py` (92 BPM bed), `sfx_ad.py`, `synth.py` (shared synth kit).
+Files: `ad_script.py` (lines), `kit_9x16.js` (shared 9:16 brand kit: palette, enso mark, bottle, cup), `scenes_ad.js` (7 scenes), `ad_music.py` (92 BPM bed), `sfx_ad.py`, `synth.py` (shared synth kit).
 `render.py` now takes `STAGE=WxH` and `END_HOLD` so the same engine renders any aspect ratio.
+
+## shibui "Come home" film (Reels / Stories, 9:16)
+
+A ~43 s calm, human story told as warm editorial illustration: a woman's day (the train), coming home,
+the 20-second ritual at the mirror, a breath in the window light, then the real product photos and the brand lockup.
+Line: "The kindest twenty seconds of your day." / "Come home to your breath."
+
+```
+python home_pipeline.py   # Sonia voice -> illustrated scenes -> felt-piano bed + foley -> "shibui - Come home (Reels 9x16).mp4"
+```
+
+Files: `home_script.py`, `scenes_home.js` (8 scenes and the `person()` character rig: side view, IK arms, walk cycle,
+breathing, blinks), `home_music.py` (66 BPM, no drums), `sfx_home.py` (birds, train, door, keys, water, gargle, breath).
+`render.py` accepts a comma-separated `SCENES_JS` (kit first).

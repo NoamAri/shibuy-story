@@ -28,3 +28,9 @@ timings_ad.json
 captions_ad.json
 concat_ad.txt
 video_ad.mp4
+audio_home/
+scenes_home/
+timings_home.json
+captions_home.json
+concat_home.txt
+video_home.mp4

@@ -23,7 +23,7 @@ html = f"""<!DOCTYPE html><html><head><meta charset="utf-8">
 svg{{position:absolute;left:0;top:0}}.grain{{position:absolute;inset:0;background:url({(HERE / 'grain.png').as_uri()});opacity:.55;pointer-events:none}}</style>
 </head><body><div id="stage"><svg id="svg" viewBox="0 0 {SW} {SH}" width="{SW}" height="{SH}"></svg><div class="grain"></div></div>
 <script>window.STAGE_W={SW};window.STAGE_H={SH};window.END_HOLD={END_HOLD};window.TIM={json.dumps(TIM)};window.CAPS={json.dumps(CAPS, ensure_ascii=False)};</script>
-<script src="{(HERE / 'engine.js').as_uri()}"></script><script src="{(HERE / JS).as_uri()}"></script>
+<script src="{(HERE / 'engine.js').as_uri()}"></script>{''.join(f'<script src="{(HERE / j).as_uri()}"></script>' for j in JS.split(','))}
 <script>init();</script></body></html>"""
 IDX = HERE / "index_render.html"
 IDX.write_text(html, encoding="utf-8")

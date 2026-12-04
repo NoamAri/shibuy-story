@@ -73,7 +73,7 @@ def main():
     tim = assemble(); order = list(tim.keys())
     if "--timings-only" in sys.argv:
         return
-    env = dict(os.environ, TIMINGS="timings_ad.json", SCENES_JS="scenes_ad.js", OUTDIR="scenes_ad", CAPTIONS="captions_ad.json",
+    env = dict(os.environ, TIMINGS="timings_ad.json", SCENES_JS="kit_9x16.js,scenes_ad.js", OUTDIR="scenes_ad", CAPTIONS="captions_ad.json",
                STAGE=STAGE, END_HOLD=str(END_HOLD))
     if "--skip-render" not in sys.argv:
         run([sys.executable, str(HERE / "render.py"), "render"], env)
