@@ -2,8 +2,13 @@
   "name": "ryokan-video",
   "private": true,
   "dependencies": {
-    "@fontsource/newsreader": "*", "@fontsource/inter": "*", "@fontsource/heebo": "*",
-    "@fontsource/frank-ruhl-libre": "*", "@fontsource/zen-kurenaido": "*", "@fontsource/yuji-boku": "*",
-    "@fontsource/noto-serif-jp": "*"
+    "@fontsource/cormorant-garamond": "^5.3.0",
+    "@fontsource/frank-ruhl-libre": "*",
+    "@fontsource/heebo": "*",
+    "@fontsource/inter": "*",
+    "@fontsource/newsreader": "*",
+    "@fontsource/noto-serif-jp": "*",
+    "@fontsource/yuji-boku": "*",
+    "@fontsource/zen-kurenaido": "*"
   }
 }

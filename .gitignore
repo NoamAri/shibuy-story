@@ -10,3 +10,9 @@ timings_hila.json
 concat_hila.txt
 video_hila.mp4
 *.mp4
+audio_brand/
+scenes_brand/
+timings_brand.json
+captions_brand.json
+concat_brand.txt
+video_brand.mp4

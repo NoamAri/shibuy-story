@@ -11,6 +11,7 @@ OUTD = os.environ.get("OUTDIR", "scenes_hila"); CAPF = os.environ.get("CAPTIONS"
 css = [FS / p for p in ["newsreader/300.css", "newsreader/300-italic.css", "newsreader/400.css", "newsreader/400-italic.css",
                         "inter/400.css", "inter/500.css", "yuji-boku/400.css", "zen-kurenaido/400.css", "heebo/400.css", "heebo/500.css",
                         "frank-ruhl-libre/400.css", "frank-ruhl-libre/500.css", "noto-serif-jp/400.css"]]
+css += [FS / p for p in ["cormorant-garamond/300.css", "cormorant-garamond/400.css", "cormorant-garamond/500.css", "cormorant-garamond/400-italic.css", "frank-ruhl-libre/300.css", "heebo/300.css"] if (FS / p).exists()]
 TIM = json.load(open(HERE / TF))
 CAPS = json.load(open(HERE / CAPF)) if CAPF else {}
 html = f"""<!DOCTYPE html><html><head><meta charset="utf-8">
