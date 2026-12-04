@@ -1,0 +1,12 @@
+node_modules/
+__pycache__/
+audio_hila/
+scenes_hila/
+stills/
+hila_narration/
+hila_narration.zip
+index_render.html
+timings_hila.json
+concat_hila.txt
+video_hila.mp4
+*.mp4

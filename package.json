@@ -1,0 +1,9 @@
+{
+  "name": "ryokan-video",
+  "private": true,
+  "dependencies": {
+    "@fontsource/newsreader": "*", "@fontsource/inter": "*", "@fontsource/heebo": "*",
+    "@fontsource/frank-ruhl-libre": "*", "@fontsource/zen-kurenaido": "*", "@fontsource/yuji-boku": "*",
+    "@fontsource/noto-serif-jp": "*"
+  }
+}
