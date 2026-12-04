@@ -23,7 +23,7 @@ SCENES = [
         ("Now, breathe.", "Now, breathe.", 1.3),
     ]),
     ("product", [
-        ("shee-boo-ee.", "", 0.35),
+        ("Shibui.", "", 0.35),
         ("A daily rinse for your throat.", "A daily rinse for your throat.", 0.3),
         ("Gentle, alcohol free, and made for every day.", "Gentle · Alcohol free · Every day", 0.6),
     ]),

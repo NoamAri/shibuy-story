@@ -1,11 +1,11 @@
 """shibui brand film, English narration. Each sentence: (text_for_tts, caption, pause_after).
-TTS text spells names the way they should sound (Shibui = shee-boo-ee, ugai = oo-guy, Ryokan = ree-oh-kahn).
+TTS text spells names the way they should sound (Shibui is written plainly: Sonia says shi-BOO-ee, as in Japanese; ugai = oo-guy, Ryokan = ree-oh-kahn).
 Captions stay correctly spelled. Empty caption = the line is shown as on-screen typography instead.
 Wording avoids medical claims (no "prevents", "protects", "kills germs")."""
 
 SCENES = [
     ("open", [
-        ("Shee-boo-ee.", "", 1.0),
+        ("Shibui.", "", 1.0),
         ("Quiet beauty. Simple... subtle... deep.", "", 0.7),
     ]),
     ("monk", [
@@ -25,7 +25,7 @@ SCENES = [
         ("A small moment of clean, between the outside world and home.", "A small moment of clean, between the outside world and home.", 0.8),
     ]),
     ("product", [
-        ("Shee-boo-ee is a daily throat rinse, inspired by this ritual.", "Shibui is a daily throat rinse, inspired by this ritual.", 0.6),
+        ("Shibui is a daily throat rinse, inspired by this ritual.", "Shibui is a daily throat rinse, inspired by this ritual.", 0.6),
         ("No alcohol. No sting. Gentle enough for the whole family.", "No alcohol. No sting. Gentle enough for the whole family.", 0.6),
         ("A glass bottle, and a glass cup you use again and again.", "A glass bottle, and a glass cup you use again and again.", 0.7),
     ]),
@@ -43,6 +43,6 @@ SCENES = [
     ("end", [
         ("Twenty seconds of quiet. Every day.", "", 0.7),
         ("Join the waitlist for our very first batch.", "", 0.8),
-        ("Shee-boo-ee.", "", 0.4),
+        ("Shibui.", "", 0.4),
     ]),
 ]

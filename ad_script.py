@@ -1,6 +1,6 @@
 """shibui Instagram ad (9:16, ~30 s). Each line: (text_for_tts, on_screen, pause_after).
 The on-screen text is the design (the ad must work with sound off); it is drawn by scenes_ad.js.
-TTS spells the name as it sounds (Shibui = shee-boo-ee). No medical claims."""
+The name is written plainly ("Shibui"): Sonia then says shi-BOO-ee, stress on the middle syllable, as in Japanese. Spelling it "shee-boo-ee" made her stress the first syllable. No medical claims."""
 
 SCENES = [
     ("hook", [
@@ -17,7 +17,7 @@ SCENES = [
         ("In Japan, people gargle every time they come home.", "In Japan, you gargle every time you come home.", 0.5),
     ]),
     ("reveal", [
-        ("Meet shee-boo-ee.", "Meet shibui.", 0.25),
+        ("Meet Shibui.", "Meet shibui.", 0.25),
         ("A daily rinse, for your throat.", "A daily rinse for your throat.", 0.45),
     ]),
     ("ritual", [
