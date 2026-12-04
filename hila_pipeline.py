@@ -20,7 +20,7 @@ async def tts():
             mp3 = AUD / f"{name}_{i}.mp3"
             if mp3.exists() and mp3.stat().st_size > 0:
                 continue
-            await edge_tts.Communicate(h, VOICE, rate=RATE).save(str(mp3))
+            await edge_tts.Communicate(h, VOICE, rate=RATE, proxy=os.environ.get("HTTPS_PROXY") or None).save(str(mp3))
             print("tts", mp3.name, flush=True)
 
 
