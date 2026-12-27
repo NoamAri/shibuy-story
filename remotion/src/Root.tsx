@@ -8,6 +8,7 @@ import { Survived, tl as survivedTL } from './v/survived/Survived';
 import { Myth, tl as mythTL } from './v/myth/Myth';
 import { Garagara, tl as garaTL } from './v/garagara/Garagara';
 import { Twenty, tl as twentyTL } from './v/twenty/Twenty';
+import { Frog, tl as frogTL } from './v/frog/Frog';
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -17,5 +18,6 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Myth" component={Myth} durationInFrames={mythTL.TOTAL} fps={FPS} width={W} height={H} />
     <Composition id="Garagara" component={Garagara} durationInFrames={garaTL.TOTAL} fps={FPS} width={W} height={H} />
     <Composition id="Twenty" component={Twenty} durationInFrames={twentyTL.TOTAL} fps={FPS} width={W} height={H} />
+    <Composition id="Frog" component={Frog} durationInFrames={frogTL.TOTAL} fps={FPS} width={W} height={H} />
   </>
 );

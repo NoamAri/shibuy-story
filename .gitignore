@@ -42,3 +42,7 @@ videos/
 shibui-videos.zip
 blender/orbit/
 blender/still.png
+blender/frog_frames/
+blender/frog_stills/
+blender/*.mp4
+blender/*.blend
