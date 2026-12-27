@@ -11,7 +11,7 @@ def camera(loc, tgt, lens, focus, f=4.):
 
 if SIDE == "bed":
     # she fell asleep sitting up: coat, scarf and mittens still on. The bottle waits on the windowsill, unnoticed.
-    g_ = woman((0, 0, 1.0), 4, head=(-9, 6, 11), looks=[dict(o=.42, sm=.05, brow=.6), dict(o=.16, sm=.05, brow=.8), dict(o=0., sm=.15, brow=.2)] if os.environ.get("ANIM") else [dict(o=0., sm=.15, brow=.2)], scarf=True, look=(-3, -8),
+    g_ = woman((0, 0, 1.0), 4, head=(-9, 6, 11), looks=[dict(o=o_, sm=-.05, brow=b_, tired=1.) for o_, b_ in ((.46, .55), (.30, .60), (.15, .60), (.05, .40), (0., .20))] if os.environ.get("ANIM") else [dict(o=0., sm=.15, brow=.2)], scarf=True, look=(-3, -8),
                hands={"L": ((.085, -.165, -.262), (.21, .06, -.27), (-.70, -.68, -.12), (.1, -.2, 1)), "R": ((-.080, -.172, -.256), (-.21, .06, -.27), (.72, -.66, -.12), (-.1, -.2, 1))})
     linen = M("linen", "#DAD8D2", .9, 0, Sheen_Weight=.3); linen.bump(linen.noise(900, 2), .25, .0006); duv = M("duvet", "#8FA097", .92, 0, Sheen_Weight=.4); duv.bump(duv.noise(700, 2), .35, .0008)
     for sx, rz in ((-.17, .10), (.19, -.08)):   # plump pillows behind her
@@ -61,15 +61,15 @@ if SIDE == "bed":
     area((.62, -.95, 2.05), (-.02, -.05, 1.08), .45, 22, "#BCCBFF"); area((-.75, -1.3, 1.05), (0, -.05, 1.12), .25, 6.5, "#FFB680"); area((-1.0, -.6, 1.3), (0, 0, 1.0), .7, 4, "#6F8AD6"); area((.42, .10, 1.42), (0, -.02, 1.15), .10, .9, "#FFB777"); area((.1, .2, 2.4), (.05, .3, 1.5), .3, 2.0, "#9DB8FF")
     world("#33477C", .22); camera((0, -2.9, 1.46), (.0, 0, 1.41), 54, 2.85); nk = bpy.data.objects[g_["neck"]]
     def ease(a, b, s): x = min(1, max(0, (s - a) / (b - a))); return x * x * (3 - 2 * x)
-    def tick(s):   # fights to keep her eyes open, nods, and she's gone
-        show(0 if s < .85 or 1.25 <= s < 1.75 else 1 if s < 2.0 else 2)
-        n1 = ease(.55, 1.0, s) * (1 - ease(1.12, 1.3, s)); n2 = ease(1.75, 2.35, s); dip = math.exp(-5 * max(0, s - 2.35)) * math.sin(11 * max(0, s - 2.35)); br = math.sin(max(0, s - 2.2) * 2.1)
-        nk.rotation_euler = Euler((math.radians(1 + 6 * n1 + 8 * n2 + 2.2 * dip + .7 * br * n2), math.radians(2 + 3 * n1 + 13 * n2 + 1.5 * dip), math.radians(2 + 4 * n2))); g_.scale = (1, 1, 1 + .006 * br * n2)
+    def tick(s):   # fights to keep her eyes open, nods, jerks awake, and then she's gone
+        o_ = .46 - .32 * ease(.35, .95, s) * (1 - ease(1.22, 1.38, s)) - .46 * ease(1.75, 2.35, s); show(min(range(5), key=lambda k: abs((.46, .30, .15, .05, 0.)[k] - o_)))
+        n1 = ease(.55, 1.18, s) * (1 - ease(1.20, 1.42, s)); wake = math.exp(-7 * max(0, s - 1.42)) * math.sin(15 * max(0, s - 1.42)); n2 = ease(1.85, 2.75, s) ** 1.3; dip = math.exp(-4.5 * max(0, s - 2.75)) * math.sin(9 * max(0, s - 2.75)); br = math.sin(s * 1.9)
+        nk.rotation_euler = Euler((math.radians(1 + 7 * n1 - 2 * wake + 9 * n2 + 1.3 * dip + .5 * br), math.radians(1 + 3 * n1 + 11 * n2 + .9 * dip), math.radians(1 + 5 * n2 + .5 * math.sin(s * 1.1)))); g_.scale = (1, 1 + .008 * br, 1 + .004 * br)
         for k, (o, p0) in enumerate(FL): q_ = (p0.y + 2.9) / 3.3; lo = 1.3 + .05 * q_; o.location = (p0.x + .03 * math.sin(s * 1.6 + k), p0.y, lo + (p0.z - lo - (.16 + .05 * (k % 5)) * q_ * s) % (.95 * q_))
     shoot(OUT, 540, 1920, PCT, SPP, .95, tick)
 else:
     # she rinses: sweater on, mittens off, head tipped back, bubbles rising to the lantern
-    rt = woman((.0, 0, 1.0), -10, head=(17, 12, -5), looks=[dict(o=0., sm=.4, op=.85, brow=1.), dict(o=.80, sm=1.15, squint=1., brow=.5)] if os.environ.get("ANIM") else [dict(o=0., sm=.4, op=.85, brow=1.)], home=True, look=(-2, 0),
+    rt = woman((.0, 0, 1.0), -10, head=(17, 12, -5), looks=[dict(o=.86, sm=1.1, squint=.7, brow=.6), dict(o=.42, sm=1.1, squint=.7, brow=.6), dict(o=0., sm=1.1, brow=.6), dict(o=0., sm=.6, op=.45, brow=.8), dict(o=0., sm=.4, op=.85, brow=1.), dict(o=0., sm=.45, op=.66, brow=.9)] if os.environ.get("ANIM") else [dict(o=0., sm=.4, op=.85, brow=1.)], home=True, look=(-2, 0),
                hands={"L": ((.082, -.165, -.200), (.19, .02, -.34), (-.62, -.50, .25), (0, 0, 1), "cup"), "R": ((-.150, -.090, -.440), (-.20, .06, -.26), (0, -.3, -1), (-1, 0, 0))})
     bpy.context.view_layer.update(); cc = rt.matrix_world @ Vector(rt["cup"]); cup(cc, 1.42, .55)
     tile = M("tile", "#A9BCA8", .12, 0, Coat_Weight=.6, Coat_Roughness=.05)
@@ -99,11 +99,12 @@ else:
     area((-.85, -1.3, 1.9), (0, 0, 1.1), .6, 26, "#FFE2BE"); area((1.0, -1.0, 1.2), (0, 0, 1.0), .7, 7, "#C6D8FF"); area((.42, .16, 1.62), (0, 0, 1.12), .16, 3, "#FFD6A6")
     world("#FFE9D0", .12); camera((0, -2.9, 1.40), (0, 0, 1.41), 54, 2.80); nk = bpy.data.objects[rt["neck"]]
     def ease(a, b, s): x = min(1, max(0, (s - a) / (b - a))); return x * x * (3 - 2 * x)
-    def tick(s):   # head back, gargle, then down again with a smile
-        up = ease(.15, .65, s) * (1 - ease(3.15, 3.6, s)); on = ease(.6, .8, s) * (1 - ease(2.95, 3.15, s)); f = round(s * 12)
-        show(1 if s < .4 or s >= 3.35 else 0)
-        nk.rotation_euler = Euler((math.radians(-(2 + 19 * up) + on * (.9 if f % 2 else -.9)), math.radians(-5 * up + on * (.8 if f % 4 < 2 else -.8) + 3 * ease(3.3, 3.7, s)), math.radians(14 - 6 * ease(3.2, 3.7, s))))
+    def tick(s):   # a look at us, head back, gargle, and up again with a smile
+        up = ease(.55, 1.10, s) * (1 - ease(3.45, 3.95, s)); on = ease(1.05, 1.25, s) * (1 - ease(3.20, 3.40, s)); f = round(s * 24)
+        eye_ = .8 - .8 * ease(.55, .78, s) + .8 * ease(3.62, 3.86, s) - .8 * (abs(s - 4.45) < .05) - .4 * (.05 <= abs(s - 4.45) < .10); mo = ease(.80, 1.02, s) * (1 - ease(3.38, 3.58, s))
+        show((4 if f % 5 < 3 else 5) if mo > .75 else 3 if mo > .2 else 0 if eye_ > .6 else 1 if eye_ > .2 else 2)
+        nk.rotation_euler = Euler((math.radians(-(1 + 17 * up) + .45 * on * math.sin(s * 38) + .4 * math.sin(s * 1.6)), math.radians(-1 - 4 * up + .30 * on * math.sin(s * 31 + 1) + 2.5 * ease(3.6, 4.1, s)), math.radians(11 - 3 * up - 2 * ease(3.6, 4.1, s)))); br = math.sin(s * 2.0); rt.scale = (1, 1 + .008 * br, 1 + .004 * br)
         for k, (o, t0, a, r) in enumerate(BUB):
-            born = .75 + 2.2 * ((k * .381) % 1); age = s - born; t = age / 1.5; sp_ = .010 + .13 * max(0, t) ** .8; vis = 0 < t < 1 and t < .75 + .25 * ((k * .7) % 1)
+            born = 1.15 + 2.1 * ((k * .381) % 1); age = s - born; t = age / 1.5; sp_ = .010 + .13 * max(0, t) ** .8; vis = 0 < t < 1 and t < .75 + .25 * ((k * .7) % 1)
             o.location = (.004 + sp_ * math.cos(a + age), -.15 - .03 * t + sp_ * .5 * math.sin(a), 1.19 + .60 * t + .02 * math.sin(age * 5 + k)); z = (min(1, .35 + max(0, t) * 3) if vis else .0001); o.scale = (z, z, z * (1 + .06 * math.sin(age * 14 + k)))
     shoot(OUT, 540, 1920, PCT, SPP, .15, tick)

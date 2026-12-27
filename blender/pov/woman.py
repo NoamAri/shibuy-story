@@ -18,11 +18,28 @@ def G(x, w): return np.exp(-(x / w) ** 2)
 def st(a, b, x): x = np.clip((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x)
 
 
-def sculpt(name, fn, lo, hi, h, mat, attrs=None):
+import hashlib, tempfile
+CACHE = pathlib.Path(tempfile.gettempdir()) / "shibui_sculpts"; CACHE.mkdir(exist_ok=True)     # finished sculpts, so a scene starts fast
+SRC = hashlib.md5(pathlib.Path(__file__).read_bytes()).hexdigest()
+
+
+def sculpt(name, fn, lo, hi, h, mat, attrs=None, key=None):
+    cf = CACHE / (hashlib.md5(f"{SRC}{name}{key}{h}".encode()).hexdigest() + ".npz") if key is not None else None
+    if cf and cf.exists(): z_ = np.load(cf); v, f = z_["v"], z_["f"]
+    else:
+        v, f = polygonise(fn, lo, hi, h)
+        if cf: np.savez(cf, v=v, f=f)
+    return meshed(name, v, f, mat, attrs)
+
+
+def polygonise(fn, lo, hi, h):
     ax = [np.arange(l, u, h, dtype=np.float32) for l, u in zip(lo, hi)]; vol = np.empty([len(a) for a in ax], np.float32); Y, Z = np.meshgrid(ax[1], ax[2], indexing="ij")
     for i in range(0, len(ax[0]), 16):
         X = ax[0][i:i + 16]; P = np.stack(np.broadcast_arrays(X[:, None, None], Y[None], Z[None]), -1); vol[i:i + 16] = fn(P)
-    v, f, _, _ = measure.marching_cubes(vol, 0.); v = (v * h + V3(lo)).astype(np.float32)
+    v, f, _, _ = measure.marching_cubes(vol, 0.); return (v * h + V3(lo)).astype(np.float32), f
+
+
+def meshed(name, v, f, mat, attrs):
     me = bpy.data.meshes.new(name); me.vertices.add(len(v)); me.vertices.foreach_set("co", v.ravel()); me.loops.add(f.size); me.loops.foreach_set("vertex_index", f[:, ::-1].ravel().astype(np.int32)); me.polygons.add(len(f)); me.polygons.foreach_set("loop_start", np.arange(0, f.size, 3, dtype=np.int32)); me.update(calc_edges=True); me.validate()
     me.polygons.foreach_set("use_smooth", np.ones(len(f), bool)); me.materials.append(mat.m); o = bpy.data.objects.new(name, me); sc.collection.objects.link(o)
     for k, a in (attrs(v) if attrs else {}).items(): me.attributes.new(k, "FLOAT", "POINT").data.foreach_set("value", a.astype(np.float32))
@@ -84,10 +101,10 @@ def front(x, z):
 MZ = -.0625
 
 
-SQ = [0.]     # smiling eyes: lower lid pushes up
+SQ = [0., 0.]     # smiling eyes: lower lid pushes up
 def lidlines(x, o):
     """upper and lower lid edge (z) across the eye, x from inner to outer corner, o = openness"""
-    u = np.clip(x / EW, -1, 1); tilt = EYE[2] + .0022 * u; full = np.maximum(1 - np.abs(u) ** 2.4, 0) ** .85
+    u = np.clip(x / EW, -1, 1); tilt = EYE[2] + (.0014 - .0032 * SQ[1]) * u; full = np.maximum(1 - np.abs(u) ** 2.4, 0) ** .85
     return tilt + (.0136 * o - .0085 * (1 - o)) * full * (1 + .08 * u), tilt - (.0092 - .0034 * SQ[0] * o) * full * (.80 + .20 * min(1, o * 1.3)) - .0004
 
 
@@ -168,7 +185,7 @@ def woman(loc=(0, 0, 0), yaw=0., head=(0, 0, 0), looks=(dict(),), hands=None, ho
     root = bpy.data.objects.new("woman", None); sc.collection.objects.link(root); root.location = loc; root.rotation_euler = (0, 0, math.radians(yaw)); neck = bpy.data.objects.new("neck", None); sc.collection.objects.link(neck); neck.parent = root; neck.location = (0, .012, .0)
     neck.rotation_euler = Euler((math.radians(-head[0]), math.radians(head[2]), math.radians(head[1]))); hd = bpy.data.objects.new("head", None); sc.collection.objects.link(hd); hd.parent = neck; hd.location = (0, -.030, .152); hd.scale = (1.16,) * 3; FACES.clear(); rn = np.random.default_rng(2)
     for L_ in looks:
-        had = set(sc.objects); o, sm, op, bw = (L_.get(k, v) for k, v in (("o", 1.), ("sm", 1.), ("op", 0.), ("brow", 0.))); SQ[0] = L_.get("squint", 0.); fn = face_fn(o, sm, op, L_.get("puff", 0)); sculpt("face", fn, (-.092, -.122, -.225), (.092, .112, .125), h, fskin, paint(o, sm, op)).parent = hd
+        had = set(sc.objects); o, sm, op, bw = (L_.get(k, v) for k, v in (("o", 1.), ("sm", 1.), ("op", 0.), ("brow", 0.))); SQ[0] = L_.get("squint", 0.); SQ[1] = td = L_.get("tired", 0.); fn = face_fn(o, sm, op, L_.get("puff", 0)); sculpt("face", fn, (-.092, -.122, -.225), (.092, .112, .125), h, fskin, paint(o, sm, op), key=repr(sorted(L_.items()))).parent = hd
         for s in (-1, 1):
             ec = EYE * V3((s, 1, 1))
             if o > .02:
@@ -177,7 +194,7 @@ def woman(loc=(0, 0, 0), yaw=0., head=(0, 0, 0), looks=(dict(),), hands=None, ho
             m = 74; x = np.linspace(-EW * .80, EW * .985, m) + rn.normal(0, .0002, m); zu, zl = (z_ - EYE[2] for z_ in lidlines(x, o)); y = -np.sqrt(np.maximum((ER + .0022) ** 2 - x * x - zu * zu, 1e-8)); b = np.stack([x, y, zu + .0002], 1); u = np.clip(x / EW, -1, 1); dn = -1 if o < .25 else 1
             ln = (.0034 + .0044 * st(-.5, .95, u)) * rn.normal(1, .08, m); dirn = np.stack([.62 * u + .10, -np.full(m, .85), np.full(m, -.05 if dn > 0 else -.42)], 1); t = np.linspace(0, 1, 9)[None, :, None]; c = b[:, None] + dirn[:, None] * ln[:, None, None] * t + np.stack([0 * u, 0 * u, np.full(m, .78 if dn > 0 else .30)], 1)[:, None] * ln[:, None, None] * t ** 2.1; c = c * V3((s, 1, 1)) + ec * V3((1, 1, 1)); strands("lash", c, .00026 if o > .25 else .00036, .00007, LASH, hd)
             # brows: short hairs that follow the arch
-            m = 210; u = rn.uniform(0, 1, m); bx = .0140 + .0400 * u; arch = .0215 + bw * (.0045 - .0018 * u) + .0060 * np.sin(np.clip(u, 0, 1) * 2.5) - .0045 * u ** 2; th = .0021 * (1 - .72 * u ** 1.6) * st(-.02, .10, u); bz = arch + th * rn.uniform(-1, 1, m); by = []
+            m = 210; u = rn.uniform(0, 1, m); bx = .0140 + .0400 * u; arch = .0215 + bw * (.0045 - .0018 * u) + .0060 * np.sin(np.clip(u, 0, 1) * 2.5) - .0045 * u ** 2 + td * (.0050 * (1 - u) ** 1.5 - .0032 * u); th = .0021 * (1 - .72 * u ** 1.6) * st(-.02, .10, u); bz = arch + th * rn.uniform(-1, 1, m); by = []
             Pp = np.stack([bx, np.zeros(m), bz], 1); f0 = lambda x_, z_: surf(fn, x_, z_); tn = np.stack([np.cos(1.05 - 1.35 * u ** .5), np.sin(1.05 - 1.35 * u ** .5)], 1); ks = np.linspace(0, 1, 5); pts = []
             for k in ks: xx = bx + tn[:, 0] * .0062 * k; zz = bz + tn[:, 1] * .0062 * k * (1 - .3 * k); pts.append(np.stack([xx, f0(xx, zz) - .0002 - .0011 * k * (1 - k) * 2, zz], 1))
             strands("brow", np.stack(pts, 1) * V3((s, 1, 1)), .00017, .00005, BROW, hd)

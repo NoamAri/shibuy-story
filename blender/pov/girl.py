@@ -21,8 +21,8 @@ def _q(op, a, b=None):
         if isinstance(v, (int, float)): x.inputs[i].default_value = v
         else: sweat.l(v, x.inputs[i])
     return x.outputs[0]
-_c = _q("ABSOLUTE", _q("SINE", _q("MULTIPLY", _s.outputs[0], math.pi / .0056))); _w = _q("ADD", _q("MULTIPLY", _s.outputs[1], math.tau / .0044), _q("MULTIPLY", _c, 2.6))
-_h = _q("MULTIPLY", _q("POWER", _c, .6), _q("ADD", _q("MULTIPLY", _q("SINE", _w), .5), .6)); sweat.bump(_h, .9, .0020); sweat.l(sweat.ramp(_h, [(0, "#A8987C"), (.45, "#DCCFB4"), (1, "#F6EEDD")]), sweat.b.inputs["Base Color"])
+_c = _q("ABSOLUTE", _q("SINE", _q("MULTIPLY", _s.outputs[0], math.pi / .0044))); _w = _q("ADD", _q("MULTIPLY", _s.outputs[1], math.tau / .0036), _q("MULTIPLY", _c, 2.6))
+_h = _q("MULTIPLY", _q("POWER", _c, .6), _q("ADD", _q("MULTIPLY", _q("SINE", _w), .5), .6)); sweat.bump(_h, .8, .0015); sweat.l(sweat.ramp(_h, [(0, "#A8987C"), (.45, "#DCCFB4"), (1, "#F6EEDD")]), sweat.b.inputs["Base Color"])
 
 
 def knitted(o, fn):
