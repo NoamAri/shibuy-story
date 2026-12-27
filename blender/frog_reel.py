@@ -188,8 +188,8 @@ def key(o, path, frame, value, interp=None):
     else:
         setattr(o, path, value)
     o.keyframe_insert(path, frame=frame)
-    if interp:
-        set_interp(o, path, frame, interp)
+    # always set it: Blender copies the previous key's interpolation into new keys, so one CONSTANT would spread
+    set_interp(o, path, frame, interp or "BEZIER")
 
 
 def _fcurves(o):
@@ -645,7 +645,7 @@ for f in range(e_cut + 20, W("frog", "loved") - 6):
 for ic, w in zip(icons, ("salt", "tea", "mint")):
     pop_in(ic, W("ingredients", w), 1.15)
     key(ic, "rotation_euler", W("ingredients", w), (0, 0, 0)); key(ic, "rotation_euler", S("frog", 0.6), (0.3, 0, math.radians(220)))
-    pop_out(ic, S("frog", 0.6), 1.15)
+    pop_out(ic, S("frog") - 6, 1.15)
 
 # --- frog: it loved the shower. It hops into the sink, shower cap on, tap running
 fl = W("frog", "Turns")
@@ -740,7 +740,7 @@ elif mode == "stills":
 else:
     a = int(sys.argv[2]) if len(sys.argv) > 2 else 1
     b = int(sys.argv[3]) if len(sys.argv) > 3 else LAST
-    out = HERE / "frog_frames"; out.mkdir(exist_ok=True)
+    out = pathlib.Path(os.environ.get("OUTDIR", HERE / "frog_frames")); out.mkdir(exist_ok=True)
     sc.frame_start, sc.frame_end = a, b
     sc.render.filepath = str(out / "f")
     bpy.ops.render.render(animation=True)
