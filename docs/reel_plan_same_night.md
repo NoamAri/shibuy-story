@@ -26,4 +26,9 @@ Last line: "We can't promise the adventures. Just the fresh throat. Shibui."
 - No people up close until we have proof they look good: use silhouettes, a dog, a crowd as lights.
 
 ## Status
-Shot 1 look test: `blender/pov/train.py` (procedural, Blender Cycles). Every shot gets an approved still before it moves.
+- Shot 1, evening train: `blender/pov/train.py`. Still done.
+- Shot 2, the split: `blender/pov/bed.py` (left) and `rinse.py` (right), joined by `split.py`. Still done.
+- Motion test of shot 2: `lids.py` adds the eyelids and sound. Both worlds close their eyes at the same moment.
+- `blender/pov/kit.py` holds the shared look: materials, mitten, coat, bottle, cup, camera.
+
+Face or no face: the user is open to either. We stay in POV unless a face shot looks better than the POV version.
