@@ -69,7 +69,7 @@ if SIDE == "bed":
     shoot(OUT, 540, 1920, PCT, SPP, .95, tick)
 else:
     # she rinses: sweater on, mittens off, head tipped back, bubbles rising to the lantern
-    rt = woman((.0, 0, 1.0), -10, head=(17, 12, -5), looks=[dict(o=0., sm=.4, op=.85, brow=1.), dict(o=.92, sm=1.1, brow=.4)] if os.environ.get("ANIM") else [dict(o=0., sm=.4, op=.85, brow=1.)], home=True, look=(-2, 0),
+    rt = woman((.0, 0, 1.0), -10, head=(17, 12, -5), looks=[dict(o=0., sm=.4, op=.85, brow=1.), dict(o=.80, sm=1.15, squint=1., brow=.5)] if os.environ.get("ANIM") else [dict(o=0., sm=.4, op=.85, brow=1.)], home=True, look=(-2, 0),
                hands={"L": ((.082, -.165, -.200), (.19, .02, -.34), (-.62, -.50, .25), (0, 0, 1), "cup"), "R": ((-.150, -.090, -.440), (-.20, .06, -.26), (0, -.3, -1), (-1, 0, 0))})
     bpy.context.view_layer.update(); cc = rt.matrix_world @ Vector(rt["cup"]); cup(cc, 1.42, .55)
     tile = M("tile", "#A9BCA8", .12, 0, Coat_Weight=.6, Coat_Roughness=.05)

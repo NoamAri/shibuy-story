@@ -1,4 +1,4 @@
-# Shibui reel: "Same Night" (POV, two worlds, about 28 s, 9:16)
+# Shibui reel: "Same Night" (two worlds, about 28 s, 9:16)
 
 We see everything through her eyes. The same evening splits in two: on one side she goes straight to bed, on the other she rinses first.
 
@@ -25,10 +25,10 @@ Last line: "We can't promise the adventures. Just the fresh throat. Shibui."
 - Mittens and coat sleeves are her signature, so we always know whose eyes these are.
 - No people up close until we have proof they look good: use silhouettes, a dog, a crowd as lights.
 
-## Status
-- Shot 1, evening train: `blender/pov/train.py`. Still done.
-- Shot 2, the split: `blender/pov/bed.py` (left) and `rinse.py` (right), joined by `split.py`. Still done.
-- Motion test of shot 2: `lids.py` adds the eyelids and sound. Both worlds close their eyes at the same moment.
-- `blender/pov/kit.py` holds the shared look: materials, mitten, coat, bottle, cup, camera.
+## Update: we see her
+The user prefers seeing a person over POV because the message lands harder. POV is dropped (its files stay as reference).
 
-Face or no face: the user is open to either. We stay in POV unless a face shot looks better than the POV version.
+- Character: `blender/pov/woman.py`, an original animated-film woman sculpted in code. Brown bob with bangs, brown eyes, cream knit sweater at home, green coat and rust scarf outside.
+- Split scene: `blender/pov/night.py bed|rinse`, joined by `split.py`. Left asleep in her coat with the bottle unnoticed on the sill, right gargling.
+- Rejected: the clay puppet in `girl.py` (too much like a doll). Its materials are still used.
+- Still to improve: the open-eyed close-up, the shoulder seam and stitch size on the sweater, loose folds in the bedding.

@@ -48,10 +48,10 @@ def _e(op, a, b=None):
     return x.outputs[0]
 _rr = _e("SQRT", _e("ADD", _e("POWER", _sp.outputs[0], 2.), _e("POWER", _sp.outputs[2], 2.))); _an = _e("ARCTAN2", _sp.outputs[2], _sp.outputs[0])
 _nz = eyem.n("ShaderNodeTexNoise"); _nz.inputs["Scale"].default_value = 9.; _nz.inputs["Detail"].default_value = 4.; _cb = eyem.n("ShaderNodeCombineXYZ"); eyem.l(_e("MULTIPLY", _e("COSINE", _an), 2.2), _cb.inputs[0]); eyem.l(_e("MULTIPLY", _e("SINE", _an), 2.2), _cb.inputs[1]); eyem.l(_e("MULTIPLY", _rr, .5), _cb.inputs[2]); eyem.l(_cb.outputs[0], _nz.inputs["Vector"])
-_front = _e("LESS_THAN", _sp.outputs[1], 0.); IR = .56
+_front = _e("LESS_THAN", _sp.outputs[1], 0.); IR = .59
 _iris = eyem.ramp(_nz.outputs["Fac"], [(.32, "#4A2614"), (.5, "#7B4526"), (.68, "#B87A45")]); _ring = eyem.ramp(_e("DIVIDE", _rr, IR), [(0, "#050303"), (.40, "#050303"), (.46, "#8A5530"), (.80, "#6B3D22"), (.95, "#1E100A"), (1, "#1E100A")])
 _mx = eyem.n("ShaderNodeMix", data_type="RGBA"); _mx.blend_type = "OVERLAY"; _mx.inputs["Factor"].default_value = .75; eyem.l(_ring, _mx.inputs[6]); eyem.l(_iris, _mx.inputs[7])
-_wh = eyem.ramp(_rr, [(.5, "#F3EEE8"), (.9, "#E3CFC6")]); _m2 = eyem.n("ShaderNodeMix", data_type="RGBA"); _fac = eyem.ramp(_e("DIVIDE", _rr, IR), [(.955, 1.), (1., 0.)]); eyem.l(_e("MULTIPLY", _fac, _front), _m2.inputs["Factor"]); eyem.l(_wh, _m2.inputs[6]); eyem.l(_mx.outputs[2], _m2.inputs[7]); eyem.l(_m2.outputs[2], eyem.b.inputs["Base Color"])
+_wh = eyem.ramp(_rr, [(.5, "#EADFD8"), (.9, "#CDB4AA")]); _m2 = eyem.n("ShaderNodeMix", data_type="RGBA"); _fac = eyem.ramp(_e("DIVIDE", _rr, IR), [(.955, 1.), (1., 0.)]); eyem.l(_e("MULTIPLY", _fac, _front), _m2.inputs["Factor"]); eyem.l(_wh, _m2.inputs[6]); eyem.l(_mx.outputs[2], _m2.inputs[7]); eyem.l(_m2.outputs[2], eyem.b.inputs["Base Color"])
 teeth = M("teeth", "#F3ECE2", .2, 0, Subsurface_Weight=.2); water = clear_glass("mouthwater", 1.33, "#E6F2EC")
 
 
@@ -84,10 +84,11 @@ def front(x, z):
 MZ = -.0625
 
 
+SQ = [0.]     # smiling eyes: lower lid pushes up
 def lidlines(x, o):
     """upper and lower lid edge (z) across the eye, x from inner to outer corner, o = openness"""
     u = np.clip(x / EW, -1, 1); tilt = EYE[2] + .0022 * u; full = np.maximum(1 - np.abs(u) ** 2.4, 0) ** .85
-    return tilt + (.0136 * o - .0085 * (1 - o)) * full * (1 + .08 * u), tilt - .0092 * full * (.80 + .20 * min(1, o * 1.3)) - .0004
+    return tilt + (.0136 * o - .0085 * (1 - o)) * full * (1 + .08 * u), tilt - (.0092 - .0034 * SQ[0] * o) * full * (.80 + .20 * min(1, o * 1.3)) - .0004
 
 
 def mz(x, sm): return MZ + sm * .0050 * (np.abs(x) / .021) ** 2
@@ -110,7 +111,7 @@ def face_fn(o, sm, op, puff=0.):
         up = su(ell(w, (.0058, fy - .0016, MZ + .0036 + g * .0060), (.0098, .0052, .0036), (0, .16, 0)), ell(w, (.0130, fy + .0002, MZ + .0020 + g * .0035), (.0085, .0042, .0022), (0, .22, 0)), .004)
         lw = su(ell(w, (0, fy - .0012, MZ - .0044 - g * .0060), (.0118, .0058, .0042)), ell(w, (.0110, fy + .0004, MZ - .0026 - g * .0035), (.0078, .0042, .0026), (0, -.22, 0)), .004); d = su(d, np.minimum(up, lw), .0035)
         if g > .05: d = ss_(d, ell(w, (0, fy + .004, MZ), (.0060 + .0055 * g, .030, .0072 * g)), .0022)
-        else: d = ss_(d, ell(w, (0, fy - .0050, MZ), (.0195, .0068, .00075)), .0022); d = ss_(d, ell(w, (.0200, fy - .0035, MZ + .0002), (.0014, .0022, .0009)), .004)
+        else: d = ss_(d, ell(w, (0, fy - .0050, MZ), (.0195, .0062, .0012)), .0020); d = ss_(d, ell(w, (.0200, fy - .0035, MZ + .0002), (.0014, .0022, .0009)), .004)
         d = ss_(d, ell(p, (0, fy - .0055, MZ + .0128), (.0020, .0036, .0040)), .005)                             # philtrum
         # eyelids over the eyeball
         e = q - EYE; r = np.linalg.norm(e, axis=-1); lid = r - (ER + .0016); zu, zl = (z_ - EYE[2] for z_ in lidlines(e[..., 0], o)); d = su(d, lid, .0065)
@@ -167,7 +168,7 @@ def woman(loc=(0, 0, 0), yaw=0., head=(0, 0, 0), looks=(dict(),), hands=None, ho
     root = bpy.data.objects.new("woman", None); sc.collection.objects.link(root); root.location = loc; root.rotation_euler = (0, 0, math.radians(yaw)); neck = bpy.data.objects.new("neck", None); sc.collection.objects.link(neck); neck.parent = root; neck.location = (0, .012, .0)
     neck.rotation_euler = Euler((math.radians(-head[0]), math.radians(head[2]), math.radians(head[1]))); hd = bpy.data.objects.new("head", None); sc.collection.objects.link(hd); hd.parent = neck; hd.location = (0, -.030, .152); hd.scale = (1.16,) * 3; FACES.clear(); rn = np.random.default_rng(2)
     for L_ in looks:
-        had = set(sc.objects); o, sm, op, bw = (L_.get(k, v) for k, v in (("o", 1.), ("sm", 1.), ("op", 0.), ("brow", 0.))); fn = face_fn(o, sm, op, L_.get("puff", 0)); sculpt("face", fn, (-.092, -.122, -.225), (.092, .112, .125), h, fskin, paint(o, sm, op)).parent = hd
+        had = set(sc.objects); o, sm, op, bw = (L_.get(k, v) for k, v in (("o", 1.), ("sm", 1.), ("op", 0.), ("brow", 0.))); SQ[0] = L_.get("squint", 0.); fn = face_fn(o, sm, op, L_.get("puff", 0)); sculpt("face", fn, (-.092, -.122, -.225), (.092, .112, .125), h, fskin, paint(o, sm, op)).parent = hd
         for s in (-1, 1):
             ec = EYE * V3((s, 1, 1))
             if o > .02:
@@ -176,7 +177,7 @@ def woman(loc=(0, 0, 0), yaw=0., head=(0, 0, 0), looks=(dict(),), hands=None, ho
             m = 74; x = np.linspace(-EW * .80, EW * .985, m) + rn.normal(0, .0002, m); zu, zl = (z_ - EYE[2] for z_ in lidlines(x, o)); y = -np.sqrt(np.maximum((ER + .0022) ** 2 - x * x - zu * zu, 1e-8)); b = np.stack([x, y, zu + .0002], 1); u = np.clip(x / EW, -1, 1); dn = -1 if o < .25 else 1
             ln = (.0034 + .0044 * st(-.5, .95, u)) * rn.normal(1, .08, m); dirn = np.stack([.62 * u + .10, -np.full(m, .85), np.full(m, -.05 if dn > 0 else -.42)], 1); t = np.linspace(0, 1, 9)[None, :, None]; c = b[:, None] + dirn[:, None] * ln[:, None, None] * t + np.stack([0 * u, 0 * u, np.full(m, .78 if dn > 0 else .30)], 1)[:, None] * ln[:, None, None] * t ** 2.1; c = c * V3((s, 1, 1)) + ec * V3((1, 1, 1)); strands("lash", c, .00026 if o > .25 else .00036, .00007, LASH, hd)
             # brows: short hairs that follow the arch
-            m = 260; u = rn.uniform(0, 1, m); bx = .0140 + .0400 * u; arch = .0215 + bw * (.0045 - .0018 * u) + .0060 * np.sin(np.clip(u, 0, 1) * 2.5) - .0045 * u ** 2; th = .0027 * (1 - .72 * u ** 1.6) * st(-.02, .10, u); bz = arch + th * rn.uniform(-1, 1, m); by = []
+            m = 210; u = rn.uniform(0, 1, m); bx = .0140 + .0400 * u; arch = .0215 + bw * (.0045 - .0018 * u) + .0060 * np.sin(np.clip(u, 0, 1) * 2.5) - .0045 * u ** 2; th = .0021 * (1 - .72 * u ** 1.6) * st(-.02, .10, u); bz = arch + th * rn.uniform(-1, 1, m); by = []
             Pp = np.stack([bx, np.zeros(m), bz], 1); f0 = lambda x_, z_: surf(fn, x_, z_); tn = np.stack([np.cos(1.05 - 1.35 * u ** .5), np.sin(1.05 - 1.35 * u ** .5)], 1); ks = np.linspace(0, 1, 5); pts = []
             for k in ks: xx = bx + tn[:, 0] * .0062 * k; zz = bz + tn[:, 1] * .0062 * k * (1 - .3 * k); pts.append(np.stack([xx, f0(xx, zz) - .0002 - .0011 * k * (1 - k) * 2, zz], 1))
             strands("brow", np.stack(pts, 1) * V3((s, 1, 1)), .00017, .00005, BROW, hd)
