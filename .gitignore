@@ -46,3 +46,4 @@ blender/frog_frames/
 blender/frog_stills/
 blender/*.mp4
 blender/*.blend
+blender/pov/*.png
