@@ -9,10 +9,19 @@ def camera(loc, tgt, lens, focus, f=4.):
     c.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y").to_euler(); cd.lens = lens; cd.sensor_fit = "VERTICAL"; cd.sensor_height = 36; cd.dof.use_dof = True; cd.dof.focus_distance = focus; cd.dof.aperture_fstop = f; return c
 
 
-if SIDE == "bed":
+DAY = SIDE in ("sick", "well"); FULL = os.environ.get("FULL"); FW = 1080 if FULL else 540
+if SIDE != "rinse":
     # she fell asleep sitting up: coat, scarf and mittens still on. The bottle waits on the windowsill, unnoticed.
-    g_ = woman((0, 0, 1.0), 4, head=(-9, 6, 11), looks=[dict(o=o_, sm=-.05, brow=b_, tired=1.) for o_, b_ in ((.46, .55), (.30, .60), (.15, .60), (.05, .40), (0., .20))] if os.environ.get("ANIM") else [dict(o=0., sm=.15, brow=.2)], scarf=True, look=(-3, -8),
-               hands={"L": ((.085, -.165, -.262), (.21, .06, -.27), (-.70, -.68, -.12), (.1, -.2, 1)), "R": ((-.080, -.172, -.256), (-.21, .06, -.27), (.72, -.66, -.12), (-.1, -.2, 1))})
+    LAP = {"L": ((.085, -.165, -.262), (.21, .06, -.27), (-.70, -.68, -.12), (.1, -.2, 1)), "R": ((-.080, -.172, -.256), (-.21, .06, -.27), (.72, -.66, -.12), (-.1, -.2, 1))}
+    if SIDE == "bed": LK = [dict(o=o_, sm=-.05, brow=b_, tired=1.) for o_, b_ in ((.46, .55), (.30, .60), (.15, .60), (.05, .40), (0., .20))] if os.environ.get("ANIM") else [dict(o=0., sm=.15, brow=.2)]
+    elif SIDE == "sick":      # the day after: still in the coat, red nose, tissues
+        LK = [dict(o=.36, sm=-.35, tired=1.2, brow=.8, sick=1.), dict(o=.16, sm=-.35, tired=1.2, brow=.8, sick=1.), dict(o=0., sm=-.3, tired=1., brow=1., sick=1.), dict(o=.60, sm=-.1, tired=1.1, brow=1.3, sick=1., look=(6, 16))]
+        LAP = {"L": ((.062, -.158, -.075), (.20, .02, -.30), (-.42, -.10, .85), (.6, -.6, .2), "open", .55), "R": ((-.080, -.172, -.262), (-.21, .06, -.27), (.72, -.66, -.12), (-.1, -.2, 1), "open", .25)}
+    else:
+        LK = [dict(o=0., sm=.5, brow=.3), dict(o=.45, sm=.9, squint=.6, brow=.6), dict(o=.92, sm=1.25, squint=.6, brow=.9), dict(o=0., sm=1.2, op=.8, wide=.8, brow=1.)]
+        LAP = {k: (*v, "open", .25) for k, v in LAP.items()}
+    g_ = woman((0, 0, 1.0), 4, head=(-9, 6, 11) if SIDE == "bed" else (-3, 6, 7) if SIDE == "sick" else (0, 4, 2), looks=LK, scarf=SIDE != "well", home=SIDE == "well", look=(-3, -8) if SIDE != "well" else (0, 0), hands=LAP)
+    if SIDE != "bed": show(0)
     linen = M("linen", "#DAD8D2", .9, 0, Sheen_Weight=.3); linen.bump(linen.noise(900, 2), .25, .0006); duv = M("duvet", "#8FA097", .92, 0, Sheen_Weight=.4); duv.bump(duv.noise(700, 2), .35, .0008)
     for sx, rz in ((-.17, .10), (.19, -.08)):   # plump pillows behind her
         def pil(x, y):
@@ -26,6 +35,12 @@ if SIDE == "bed":
     wood = M("oak", "#7E5A3C", .5); wood.l(wood.ramp(wood.noise(5, 8, .6, (2, 14, 14)), [(.3, "#4E3523"), (.55, "#7A573A"), (.78, "#9A7450")]), wood.b.inputs["Base Color"]); wood.bump(wood.noise(8, 6, .6, (1, 40, 40)), .2, .001)
     for i in range(-8, 9): box((.096, .035, .86), (i * .1, .275, .74), wood, .008)
     box((1.8, .055, .05), (0, .27, 1.185), wood, .010)
+    if SIDE == "sick":      # crumpled tissues and a mug
+        tis = M("tissue", "#F4F2EE", .95, 0, Subsurface_Weight=.2)
+        for k, (x, y, z, r_) in enumerate(((.045, -.182, .985, .017), (-.19, -.30, .632, .030), (.21, -.34, .628, .027), (-.05, -.40, .652, .031), (.10, -.47, .668, .028), (-.22, -.46, .640, .026), (.02, -.31, .640, .024))):
+            bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=5, radius=r_)
+            for v in bm.verts: q_ = v.co.normalized() * 2.1 + Vector((k * 3, 0, 0)); v.co *= 1 + .42 * (abs(noise.noise(q_ * 1.3)) - .25) + .28 * (abs(noise.noise(q_ * 2.9)) - .2)
+            t_ = obj("tissue", bm, tis); t_.location = (x, y, z)
     # wall, window, sill, curtain, snow
     pla = M("plaster", "#A9ABA8", .95); pla.bump(pla.noise(14, 9, .65), .35, .006); Yw = .42; wx0, wx1, wz0, wz1 = -.17, .42, 1.475, 2.20
     box((2.4, .08, wz0), (0, Yw, wz0 / 2), pla, 0); box((2.4, .08, .8), (0, Yw, wz1 + .4), pla, 0); box((1.2 + wx0, .08, wz1 - wz0), ((-1.2 + wx0) / 2, Yw, (wz0 + wz1) / 2), pla, 0); box((1.2 - wx1, .08, wz1 - wz0), ((1.2 + wx1) / 2, Yw, (wz0 + wz1) / 2), pla, 0)
@@ -58,15 +73,47 @@ if SIDE == "bed":
     fl = M("flake", "#FFFFFF"); fl.b.inputs["Emission Color"].default_value = lin("#DCE6FF"); fl.b.inputs["Emission Strength"].default_value = .9; bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1); fp = obj("flake", bm, fl); fp.location = (0, -50, 0); FL = []
     for k in range(420):
         y_ = rnd.uniform(.9, 9); q_ = (y_ + 2.9) / 3.3; o = bpy.data.objects.new("fl", fp.data); sc.collection.objects.link(o); o.location = (rnd.uniform(-.45, .55) * q_, y_, 1.3 + rnd.uniform(.05, 1.0) * q_); r_ = rnd.uniform(.0025, .006) * q_ ** .7; o.scale = (r_, r_, r_ * 1.25); FL.append((o, o.location.copy()))
-    area((.62, -.95, 2.05), (-.02, -.05, 1.08), .45, 22, "#BCCBFF"); area((-.75, -1.3, 1.05), (0, -.05, 1.12), .25, 6.5, "#FFB680"); area((-1.0, -.6, 1.3), (0, 0, 1.0), .7, 4, "#6F8AD6"); area((.42, .10, 1.42), (0, -.02, 1.15), .10, .9, "#FFB777"); area((.1, .2, 2.4), (.05, .3, 1.5), .3, 2.0, "#9DB8FF")
-    world("#33477C", .22); camera((0, -2.9, 1.46), (.0, 0, 1.41), 54, 2.85); nk = bpy.data.objects[g_["neck"]]
+    kl = area((.62, -.95, 2.05), (-.02, -.05, 1.08), .45, 22, "#BCCBFF"); rl_ = area((-.75, -1.3, 1.05), (0, -.05, 1.12), .25, 6.5, "#FFB680"); area((-1.0, -.6, 1.3), (0, 0, 1.0), .7, 4, "#6F8AD6" if not DAY else "#C9D6EE"); area((.42, .10, 1.42), (0, -.02, 1.15), .10, .9, "#FFB777"); wl = area((.1, .2, 2.4), (.05, .3, 1.5), .3, 2.0, "#9DB8FF")
+    world("#33477C", .22); camera((0, -2.9, 1.46), (.0, 0, 1.41), 54, 2.85); bg = sc.world.node_tree.nodes["Background"]
+    def daylight(u, sunny):
+        """u: 0 morning, .35 noon, .7 dusk, 1 night. Lights, sky, windows and clock follow."""
+        S_ = ((0, "#E9E4DE", "#D7DCE6", "#A9B8CE", 26, 1.1), (.35, "#F2F2F0", "#DDE6F2", "#BCD0E8", 32, 1.3), (.70, "#FFC58F", "#F3B48C", "#D99A86", 26, .7), (.9, "#BCCBFF", "#43588A", "#1C2C55", 21, .25), (1.01, "#BCCBFF", "#43588A", "#1C2C55", 21, .22))
+        if sunny: S_ = ((0, "#FFE2B4", "#FFE9CC", "#9CC8EE", 46, 1.5), (1.01, "#FFE2B4", "#FFE9CC", "#9CC8EE", 46, 1.5))
+        for a, b in zip(S_, S_[1:]):
+            if a[0] <= u < b[0]: k = (u - a[0]) / (b[0] - a[0]); mixc = lambda i: [x * (1 - k) + y * k for x, y in zip(lin(a[i]), lin(b[i]))]; pw = a[4] * (1 - k) + b[4] * k; am = a[5] * (1 - k) + b[5] * k; key_, lo_, hi_ = mixc(1), mixc(2), mixc(3)
+        kl.data.color = key_[:3]; kl.data.energy = pw; wl.data.energy = 2 + 7 * am; wl.data.color = key_[:3]; bg.inputs[0].default_value = lo_; bg.inputs[1].default_value = am * .55
+        e = [x for x in sky.nt.nodes if x.type == "VALTORGB"][0].color_ramp.elements; e[0].color = lo_; e[1].color = [(x + y) / 2 for x, y in zip(lo_, hi_)]; e[2].color = hi_
+        li.b.inputs["Emission Strength"].default_value = 3.2 if u > .72 else .25
+        for m_ in bpy.data.materials:
+            if m_.name[:4] == "wall" or m_.name[:2] in ("rl", "rr"): m_.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = .8 + 1.1 * am
+        mn = int(420 + u * (23 * 60 + 8 - 420)) if not sunny else 420; cu.body = f"{mn // 60}:{mn % 60:02d}"
+    if DAY: daylight(float(os.environ.get("U", 0)), SIDE == "well")
+    nk = bpy.data.objects[g_["neck"]]
     def ease(a, b, s): x = min(1, max(0, (s - a) / (b - a))); return x * x * (3 - 2 * x)
     def tick(s):   # fights to keep her eyes open, nods, jerks awake, and then she's gone
         o_ = .46 - .32 * ease(.35, .95, s) * (1 - ease(1.22, 1.38, s)) - .46 * ease(1.75, 2.35, s); show(min(range(5), key=lambda k: abs((.46, .30, .15, .05, 0.)[k] - o_)))
         n1 = ease(.55, 1.18, s) * (1 - ease(1.20, 1.42, s)); wake = math.exp(-7 * max(0, s - 1.42)) * math.sin(15 * max(0, s - 1.42)); n2 = ease(1.85, 2.75, s) ** 1.3; dip = math.exp(-4.5 * max(0, s - 2.75)) * math.sin(9 * max(0, s - 2.75)); br = math.sin(s * 1.9)
         nk.rotation_euler = Euler((math.radians(1 + 7 * n1 - 2 * wake + 9 * n2 + 1.3 * dip + .5 * br), math.radians(1 + 3 * n1 + 11 * n2 + .9 * dip), math.radians(1 + 5 * n2 + .5 * math.sin(s * 1.1)))); g_.scale = (1, 1 + .008 * br, 1 + .004 * br)
         for k, (o, p0) in enumerate(FL): q_ = (p0.y + 2.9) / 3.3; lo = 1.3 + .05 * q_; o.location = (p0.x + .03 * math.sin(s * 1.6 + k), p0.y, lo + (p0.z - lo - (.16 + .05 * (k % 5)) * q_ * s) % (.95 * q_))
-    shoot(OUT, 540, 1920, PCT, SPP, .95, tick)
+    if SIDE == "sick":
+        T0, T1 = 0., float(os.environ.get("SPAN", 11.4)); SN = [1.35, 4.6, 8.2]
+        def tick(s):      # hours pass in the window; she sniffs, blinks slowly, sinks
+            daylight(min(1., max(0., (s - 1.6) / (T1 - 2.4))), False); b = (s * .43) % 1; e_ = 0 if b < .80 else 1 if b < .86 or b > .95 else 2; sz = max([math.exp(-((s - a) / .10) ** 2) for a in SN]); q = sum(1 for a in SN if s > a)
+            up_ = ease(T1 - .1, T1 + .9, s); show(3 if up_ > .5 else 2 if sz > .25 else e_)
+            nk.rotation_euler = Euler((math.radians(3 + 1.2 * math.sin(s * 1.1) + 9 * sz + 1.0 * q - (3 + q + 9) * up_), math.radians(5 + 1.5 * math.sin(s * .7) + 1.2 * q - 6 * up_), math.radians(5 + 2 * math.sin(s * .5) + 10 * up_))); br = math.sin(s * 2.2); g_.scale = (1, 1 + .010 * br, 1 + .005 * br)
+            for k, (o, p0) in enumerate(FL): q_ = (p0.y + 2.9) / 3.3; lo = 1.3 + .05 * q_; o.location = (p0.x + .03 * math.sin(s * 1.6 + k), p0.y, lo + (p0.z - lo - (.16 + .05 * (k % 5)) * q_ * s) % (.95 * q_))
+    if SIDE == "well":
+        for o, _p in FL: o.hide_render = True
+        BH[0] = .0032; UPH = {"L": ((.185, -.02, .235), (.34, .06, -.02), (-.35, 0, 1), (0, 1, 0), "open", .45), "R": ((-.175, -.01, .250), (-.34, .06, -.02), (.35, 0, 1), (0, 1, 0), "open", .45)}; last = [None]
+        def tick(s):      # wakes, opens her eyes, big stretch
+            u = ease(.75, 1.55, s) * (1 - ease(2.45, 3.0, s)); show(0 if s < .32 else 1 if s < .42 else 2 if s < 1.05 or s > 2.5 else 3)
+            if last[0] is None or abs(u - last[0]) > 1e-4:
+                P_ = {}
+                for k in "LR": a, b = LAP[k], UPH[k]; mx = lambda i: tuple(x * (1 - u) + y * u for x, y in zip(a[i], b[i])); w = Vector(mx(0)) + Vector((.16 if k == "L" else -.16, -.10, 0)) * math.sin(math.pi * u); P_[k] = (tuple(w), mx(1), mx(2), tuple(x * (1 - u) + y * u + (.35 if i == 1 else 0) * math.sin(math.pi * u) for i, (x, y) in enumerate(zip(a[3], b[3]))), "open", .25 + .2 * u)
+                repose(g_, P_); last[0] = u
+            nk.rotation_euler = Euler((math.radians(4 * (1 - ease(.1, .6, s)) - 9 * u), math.radians(4 * (1 - ease(.1, .6, s)) + 4 * u * math.sin(s * 3)), math.radians(4 - 3 * u)))
+    if DAY and not os.environ.get("ANIM"): tick(float(os.environ.get("S", 0)))
+    shoot(OUT, FW, 1920, PCT, SPP, .95 if not DAY else .35, tick)
 else:
     # she rinses: sweater on, mittens off, head tipped back, bubbles rising to the lantern
     rt = woman((.0, 0, 1.0), -10, head=(17, 12, -5), looks=[dict(o=.86, sm=1.1, squint=.7, brow=.6), dict(o=.42, sm=1.1, squint=.7, brow=.6), dict(o=0., sm=1.1, brow=.6), dict(o=0., sm=.6, op=.45, brow=.8), dict(o=0., sm=.4, op=.85, brow=1.), dict(o=0., sm=.45, op=.66, brow=.9)] if os.environ.get("ANIM") else [dict(o=0., sm=.4, op=.85, brow=1.)], home=True, look=(-2, 0),

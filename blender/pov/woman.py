@@ -101,7 +101,7 @@ def front(x, z):
 MZ = -.0625
 
 
-SQ = [0., 0.]     # smiling eyes: lower lid pushes up
+SQ = [0., 0., 0., 0.]     # smiling eyes: lower lid pushes up
 def lidlines(x, o):
     """upper and lower lid edge (z) across the eye, x from inner to outer corner, o = openness"""
     u = np.clip(x / EW, -1, 1); tilt = EYE[2] + (.0014 - .0032 * SQ[1]) * u; full = np.maximum(1 - np.abs(u) ** 2.4, 0) ** .85
@@ -112,6 +112,7 @@ def mz(x, sm): return MZ + sm * .0050 * (np.abs(x) / .021) ** 2
 
 
 def face_fn(o, sm, op, puff=0.):
+    WD = SQ[2]
     fy = float(front(0., MZ)); Y0 = {k: float(front(*k)) for k in ((0., -.034), (0., .002))}
     def fn(p):
         q = p.copy(); q[..., 0] = np.abs(q[..., 0]); d = base(p)
@@ -123,11 +124,11 @@ def face_fn(o, sm, op, puff=0.):
         d = su(d, ell(q, (.0072, yt + .0008, -.0360), (.0044, .0060, .0042)), .0060); d = ss_(d, ell(q, (.0038, yt - .0040, -.0402), (.0019, .0034, .0016), (0, .35, 0)), .0022)
         if puff: d = su(d, ell(q, (.034, -.050, -.052), (.017, .018, .017)), .022)
         # lips, wrapped round the face
-        x = q[..., 0]; w = p.copy(); w[..., 2] = (w[..., 2] - sm * .0062 * (x / .021) ** 2 - MZ) * 1.22 + MZ; w[..., 1] -= 9. * x * x; w[..., 0] = x * .98; g = op
+        x = q[..., 0]; w = p.copy(); w[..., 2] = (w[..., 2] - sm * .0062 * (x / .021) ** 2 - MZ) * 1.22 + MZ; w[..., 1] -= 9. * x * x; w[..., 0] = x * .98 / (1 + .34 * WD); g = op
         d = su(d, ell(w, (0, fy + .0050, MZ), (.024, .0065, .0125)), .012)
         up = su(ell(w, (.0058, fy - .0016, MZ + .0036 + g * .0060), (.0098, .0052, .0036), (0, .16, 0)), ell(w, (.0130, fy + .0002, MZ + .0020 + g * .0035), (.0085, .0042, .0022), (0, .22, 0)), .004)
         lw = su(ell(w, (0, fy - .0012, MZ - .0044 - g * .0060), (.0118, .0058, .0042)), ell(w, (.0110, fy + .0004, MZ - .0026 - g * .0035), (.0078, .0042, .0026), (0, -.22, 0)), .004); d = su(d, np.minimum(up, lw), .0035)
-        if g > .05: d = ss_(d, ell(w, (0, fy + .004, MZ), (.0060 + .0055 * g, .030, .0072 * g)), .0022)
+        if g > .05: d = ss_(d, ell(w, (0, fy + .004, MZ), (.0060 + .0055 * g + .0045 * WD, .030, .0072 * g)), .0022)
         else: d = ss_(d, ell(w, (0, fy - .0050, MZ), (.0195, .0062, .0012)), .0020); d = ss_(d, ell(w, (.0200, fy - .0035, MZ + .0002), (.0014, .0022, .0009)), .004)
         d = ss_(d, ell(p, (0, fy - .0055, MZ + .0128), (.0020, .0036, .0040)), .005)                             # philtrum
         # eyelids over the eyeball
@@ -142,13 +143,14 @@ def face_fn(o, sm, op, puff=0.):
 
 
 def paint(o, sm, op):
+    WD, SK = SQ[2], SQ[3]
     fy = float(front(0., MZ)); yt = 0
     def a(v):
-        x, y, z = np.abs(v[:, 0]), v[:, 1], v[:, 2]; f = (y < -.03).astype(float); zm = z - sm * .0062 * (x / .021) ** 2 - MZ; x = x * .98; zm = zm * 1.22
-        t = np.clip(x / .0205, 0, 1); hu = (.0078 + .0055 * op) * (1 - t ** 2.2) * (1 - .16 * G(x, .0028)) + .0004; hl = (.0092 + .0060 * op) * (1 - t ** 2.0) ** .8 + .0004; lip = st(.0009, -.0009, np.maximum(zm - hu, -zm - hl)) * (x < .0215) * f; x = x / .98
+        x, y, z = np.abs(v[:, 0]), v[:, 1], v[:, 2]; f = (y < -.03).astype(float); zm = z - sm * .0062 * (x / .021) ** 2 - MZ; x = x * .98 / (1 + .34 * WD); zm = zm * 1.22
+        t = np.clip(x / .0205, 0, 1); hu = (.0078 + .0055 * op) * (1 - t ** 2.2) * (1 - .16 * G(x, .0028)) + .0004; hl = (.0092 + .0060 * op) * (1 - t ** 2.0) ** .8 + .0004; lip = st(.0009, -.0009, np.maximum(zm - hu, -zm - hl)) * (x < .0215) * f; x = x / .98 * (1 + .34 * WD)
         warm = .60 * np.exp(-((x - .045) / .0190) ** 2 - ((z + .040) / .0145) ** 2) * f + .36 * np.exp(-(x / .013) ** 2 - ((z + .034) / .008) ** 2) * f + .14 * np.exp(-((z + .086) / .012) ** 2) * f + .35 * (x > .072) * (np.abs(z + .01) < .04)
-        ex = x - EYE[0]; zu, zl = lidlines(ex, o); near = st(EW + .0025, EW - .0005, np.abs(ex)) * f * (np.linalg.norm(np.stack([ex, y - EYE[1], z - EYE[2]], 1), axis=1) < ER + .0045); liner = np.exp(-np.maximum(z - zu, 0) / .0012) * (z > zu - (.0020 if o > .25 else .0028)) * near; warm = warm + .28 * near * np.exp(-((z - zu - .004) / .005) ** 2)
-        dark = (op > .05) * st(fy + .0065, fy + .0125, y) * (np.abs(z - MZ) < .012) * (x < .014) * (y < -.02)
+        ex = x - EYE[0]; zu, zl = lidlines(ex, o); near = st(EW + .0025, EW - .0005, np.abs(ex)) * f * (np.linalg.norm(np.stack([ex, y - EYE[1], z - EYE[2]], 1), axis=1) < ER + .0045); liner = np.exp(-np.maximum(z - zu, 0) / .0012) * (z > zu - (.0020 if o > .25 else .0028)) * near; warm = warm + .28 * near * np.exp(-((z - zu - .004) / .005) ** 2) + SK * f * (.85 * np.exp(-(x / .0125) ** 2 - ((z + .036) / .0080) ** 2) + .30 * near * (z < zl))
+        dark = (op > .05) * st(fy + .0065, fy + .0125, y) * (np.abs(z - MZ) < .012) * (x < .014 + .012 * WD) * (y < -.02)
         c = v - V3((0, .016, .034)); sc_ = st(-.004, .010, z - hairline(np.arctan2(v[:, 0], -c[:, 1]))) * .85
         return {"lip": lip * .62, "warm": np.clip(warm, 0, 1), "dark": dark, "liner": np.clip(liner, 0, 1), "scalp": sc_}
     return a
@@ -185,7 +187,7 @@ def woman(loc=(0, 0, 0), yaw=0., head=(0, 0, 0), looks=(dict(),), hands=None, ho
     root = bpy.data.objects.new("woman", None); sc.collection.objects.link(root); root.location = loc; root.rotation_euler = (0, 0, math.radians(yaw)); neck = bpy.data.objects.new("neck", None); sc.collection.objects.link(neck); neck.parent = root; neck.location = (0, .012, .0)
     neck.rotation_euler = Euler((math.radians(-head[0]), math.radians(head[2]), math.radians(head[1]))); hd = bpy.data.objects.new("head", None); sc.collection.objects.link(hd); hd.parent = neck; hd.location = (0, -.030, .152); hd.scale = (1.16,) * 3; FACES.clear(); rn = np.random.default_rng(2)
     for L_ in looks:
-        had = set(sc.objects); o, sm, op, bw = (L_.get(k, v) for k, v in (("o", 1.), ("sm", 1.), ("op", 0.), ("brow", 0.))); SQ[0] = L_.get("squint", 0.); SQ[1] = td = L_.get("tired", 0.); fn = face_fn(o, sm, op, L_.get("puff", 0)); sculpt("face", fn, (-.092, -.122, -.225), (.092, .112, .125), h, fskin, paint(o, sm, op), key=repr(sorted(L_.items()))).parent = hd
+        had = set(sc.objects); o, sm, op, bw = (L_.get(k, v) for k, v in (("o", 1.), ("sm", 1.), ("op", 0.), ("brow", 0.))); SQ[0] = L_.get("squint", 0.); SQ[1] = td = L_.get("tired", 0.); SQ[2] = L_.get("wide", 0.); SQ[3] = L_.get("sick", 0.); fn = face_fn(o, sm, op, L_.get("puff", 0)); sculpt("face", fn, (-.092, -.122, -.225), (.092, .112, .125), h, fskin, paint(o, sm, op), key=repr(sorted(L_.items()))).parent = hd
         for s in (-1, 1):
             ec = EYE * V3((s, 1, 1))
             if o > .02:
@@ -200,10 +202,10 @@ def woman(loc=(0, 0, 0), yaw=0., head=(0, 0, 0), looks=(dict(),), hands=None, ho
             strands("brow", np.stack(pts, 1) * V3((s, 1, 1)), .00017, .00005, BROW, hd)
         if op > .2:
             fy = float(front(0., MZ)); 
-            for k in range(-3, 4): box((.0062, .004, .0075), (k * .0060, fy + .0085 + .0007 * k * k, MZ + .0088 * op + .0012), teeth, .0016, 3).parent = hd
+            for k in range(-3, 4): box((.0062, .004, .0075), (k * .0060, fy + .0095 + .0011 * k * k, MZ + .0088 * op + .0012), teeth, .0016, 3).parent = hd
         FACES.append([x for x in sc.objects if x not in had])
     hairdo(hd, N=hairN)
-    dress(root, home, scarf, hands); root["neck"] = neck.name; return root
+    had = set(sc.objects); dress(root, home, scarf, hands); BODY[root.name] = {"objs": [x for x in sc.objects if x not in had], "args": (home, scarf)}; root["neck"] = neck.name; return root
 
 
 FACES = []
@@ -216,6 +218,7 @@ def surf(fn, x, z):
     return y
 
 
+BH = [.0024]      # body sculpt resolution; coarser when the arms move every frame
 REST = {"L": ((.150, -.045, -.455), (.190, .06, -.26), (0, -.1, -1), (1, 0, 0)), "R": ((-.150, -.045, -.455), (-.190, .06, -.26), (0, -.1, -1), (-1, 0, 0))}
 def dress(root, home, scarf, hands):
     """slim adult body: knit sweater with a rolled neck, or felt coat with collar and scarf"""
@@ -236,9 +239,10 @@ def dress(root, home, scarf, hands):
         d = su(d, ell(q, (.044, -.040, -.170), (.046 + l, .040 + l, .046 + l)), .045); d = su(d, ell(p, (0, .016, -.330), ((.101 if home else .106) + l, (.076 if home else .080) + l, .110)), .090); d = su(d, ell(p, (0, .018, -.500), (.126 + l * 1.6, .096 + l * 1.4, .140)), .090)
         z = p[..., 2]; d = d - .0030 * np.exp(-((z + .315) / .075) ** 2) * np.sin(z / .034 * math.tau + 26 * p[..., 0] + 2 * np.sin(p[..., 0] * 17)) * (.4 + .6 * np.sin(p[..., 0] * 21 + 1)) - .0024 * np.sin(z * 34 + p[..., 0] * 30) * st(-.10, -.20, z)
         if not home: d = d + .0016 * np.exp(-((p[..., 0] - .020) / .0016) ** 2) * (p[..., 1] < 0)      # the front edge of the coat
+        d = np.maximum(d, z - .022)
         for S, E, W in arms.values(): d = su(d, armd(p, S, E, W), .020)
-        d = np.maximum(d, z - .022); return np.maximum(d, -.60 - z)
-    pts = np.array([x for A in arms.values() for x in A]); lo = np.minimum(pts.min(0) - .075, (-.20, -.14, -.602)); hi = np.maximum(pts.max(0) + .075, (.20, .15, .035)); bo = sculpt("body", bfn, lo, hi, .0024, mat); bo.parent = root; bo.modifiers["s"].iterations = 2
+        return np.maximum(d, -.60 - z)
+    pts = np.array([x for A in arms.values() for x in A]); lo = np.minimum(pts.min(0) - .075, (-.20, -.14, -.602)); hi = np.maximum(pts.max(0) + .075, (.20, .15, .035)); bo = sculpt("body", bfn, lo, hi, BH[0], mat); bo.parent = root; bo.modifiers["s"].iterations = 2
     v = np.empty(len(bo.data.vertices) * 3, np.float32); bo.data.vertices.foreach_get("co", v); v = v.reshape(-1, 3); kn = np.stack([np.arctan2(v[:, 0], -(v[:, 1] - .016)) * .105, v[:, 2], 0 * v[:, 0]], 1)     # stitches follow the torso and each arm
     for sg, (S, E, W) in zip((1 if k == "L" else -1 for k in arms), arms.values()):
         mask = (armd(v, S, E, W) < .0035) & (v[:, 0] * sg > .070); t1, q1 = bone(v, S, E); t2, q2 = bone(v, E, W); up = np.linalg.norm(q1, axis=1) < np.linalg.norm(q2, axis=1); ax = (W - S) / np.linalg.norm(W - S); e2 = V3((sg * .35, -1, .15)); e2 = e2 - ax * (e2 @ ax); e2 /= np.linalg.norm(e2); e1 = np.cross(ax, e2); qq = np.where(up[:, None], q1, q2); a1, a2 = (E - S) / .212, (W - E) / np.linalg.norm(W - E); L_ = np.where(up, np.minimum((v - S) @ a1, .212), .212 + np.maximum((v - E) @ a2, 0))
@@ -276,7 +280,8 @@ def dress(root, home, scarf, hands):
         for z, y in zip(zz, yy): b = lathe([(0, 0), (.0105, 0), (.0112, .0018), (.0105, .0038), (.0080, .0030), (0, .0030)], horn, 40); b.parent = root; b.location = (-.004, float(y) - .0002, float(z)); b.rotation_euler = (math.pi / 2, 0, 0)
     for k, (wr, el, fd, up, *kind) in hands.items():
         s = 1 if k == "L" else -1; wr = Vector([float(c) for c in arms[k][2]]); fd = Vector(fd).normalized()
-        if kind and kind[0] == "cup": cuphand(wr, fd, root)
+        if kind and kind[0] == "cup": cuphand(wr, fd, root, *kind[1:])
+        elif kind and kind[0] == "open": openhand(wr, fd, Vector(up), root, s, kind[1])
         else: m = mitten(wr + fd * .062, aim(fd, up)); m.scale = (.66 * s, .66, .68); m.parent = root
 
 
@@ -292,9 +297,9 @@ def _q2(op, a, b=None):
 _c = _q2("ABSOLUTE", _q2("SINE", _q2("MULTIPLY", _s.outputs[0], math.pi / .0058))); _w = _q2("ADD", _q2("MULTIPLY", _s.outputs[1], math.tau / .0046), _q2("MULTIPLY", _c, 2.6)); _h = _q2("MULTIPLY", _q2("POWER", _c, .6), _q2("ADD", _q2("MULTIPLY", _q2("SINE", _w), .5), .6)); rust.bump(_h, 1., .0022); rust.l(rust.ramp(_h, [(0, "#7E2F1D"), (.45, "#BF5337"), (1, "#DE7F5E")]), rust.b.inputs["Base Color"])
 
 
-def cuphand(wr, fd, root):
+def cuphand(wr, fd, root, rc=.0320):
     """slim hand holding the glass: fingers wrap round it, thumb on the near side"""
-    rc = .0320; a0 = math.atan2(-fd.y, -fd.x); C = Vector((wr.x, wr.y, wr.z)) + Vector((fd.x, fd.y, 0)).normalized() * .088 + Vector((0, 0, .030))
+    a0 = math.atan2(-fd.y, -fd.x); C = Vector((wr.x, wr.y, wr.z)) + Vector((fd.x, fd.y, 0)).normalized() * .088 + Vector((0, 0, .030))
     def at(sg, z, r): return (C.x + math.cos(a0 + sg) * r, C.y + math.sin(a0 + sg) * r, C.z + z)
     F = []
     for f, (z, ln, r) in enumerate(((.026, 1.95, .0071), (.0115, 2.25, .0074), (-.0032, 2.15, .0071), (-.0170, 1.75, .0062))): F.append([(at(-ln * i / 6 - .10, z - .0035 * i / 6 * (f + 1), rc + r + .0010), r * (1 - .20 * i / 6)) for i in range(7)])
@@ -314,3 +319,28 @@ def cuphand(wr, fd, root):
             for k_, am in ((-1, .55), (3, .25)): w += am * np.exp(-(np.linalg.norm(v - V3(S[k_][0]), axis=1) / .010) ** 2)
         z = np.zeros(len(v)); return {"warm": np.clip(w, 0, .7), "lip": z, "dark": z, "liner": z, "scalp": z}
     sculpt("hand", fn, lo, hi, .0011, fskin, pt).parent = root; root["cup"] = (C.x, C.y, C.z - .040)
+
+
+def openhand(wr, fd, up, root, s, curl=.2):
+    """a bare hand: fd = where the fingers point, up = back of the hand, curl 0 flat .. 1 fist"""
+    z = fd.normalized(); y = (up - z * up.dot(z)).normalized(); x = y.cross(z); A = np.array([x, y, z], np.float32); O = V3(wr); S = []
+    for i, (bx, ln, r) in enumerate(((-.0205, .060, .0067), (-.0070, .067, .0070), (.0068, .063, .0068), (.0200, .049, .0060))):
+        p = np.array([bx * s, 0, .080 - .003 * abs(i - 1.3)]); a = .10 + curl * .55; sg = [(tuple(p), r)]; fan = bx * s * 3.2 * (1 - curl)
+        for j, f in enumerate((.44, .32, .24)): p = p + ln * f * np.array([fan, -math.sin(a), math.cos(a)]); sg.append((tuple(p), r * (.94 - .10 * j))); a += .12 + curl * 1.45
+        S.append(sg)
+    t = -s; T = [((t * .016, -.004, .016), .0115), ((t * (.034 - .010 * curl), -.010 - .012 * curl, .042), .0092), ((t * (.046 - .030 * curl), -.012 - .026 * curl, .066), .0076)]
+    def fn(p):
+        q = (p - O) @ A.T; d = su(ell(q, (0, 0, .046), (.0300, .0125, .0420)), cap(q, (0, 0, -.030), (0, 0, .020), .0180, .0205), .022)
+        for G_ in S + [T]:
+            g = None
+            for (a, ra), (b, rb) in zip(G_, G_[1:]): c = cap(q, a, b, ra, rb); g = c if g is None else su(g, c, .003)
+            d = su(d, g, .0060 if G_ is not T else .012)
+        return d
+    c = O + A.T @ V3((0, 0, .05)); n = lambda v: np.zeros(len(v)); sculpt("hand", fn, c - .105, c + .105, .0014, fskin, lambda v: {"warm": np.full(len(v), .12), "lip": n(v), "dark": n(v), "liner": n(v), "scalp": n(v)}).parent = root
+
+
+BODY = {}
+def repose(root, hands):
+    """new arm pose: resculpt the body for this frame"""
+    for o in BODY[root.name]["objs"]: bpy.data.objects.remove(o, do_unlink=True)
+    a = BODY[root.name]["args"]; had = set(sc.objects); dress(root, a[0], a[1], hands); BODY[root.name]["objs"] = [o for o in sc.objects if o not in had]
