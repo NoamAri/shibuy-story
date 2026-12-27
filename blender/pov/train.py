@@ -188,6 +188,27 @@ for ring, (dist, col, em) in enumerate(((60, "#8E6F68", .10), (120, "#A98F95", .
         while y < 420:
             w, h = rnd.uniform(6, 17), rnd.uniform(1, 4 + ring * 6) * (1.8 if rnd.random() < .12 else 1)
             box((10, w, h + 12), (s * (dist + rnd.uniform(-8, 8)), y, h / 2 - 9), bm_, 0); y += w + rnd.uniform(.5, 9)
+# near rows of small houses with pitched roofs, a few lit windows, and trees
+hs = [M(f"h{i}", c, .85) for i, c in enumerate(("#B79C88", "#A48B86", "#C9B49C", "#8F8A8C"))]; rf = [M(f"r{i}", c, .8) for i, c in enumerate(("#5F4A48", "#4C5560", "#7A5548"))]
+lit = M("lit", "#FFD9A0"); lit.b.inputs["Emission Color"].default_value = lin("#FFC983"); lit.b.inputs["Emission Strength"].default_value = 2.5
+tr = M("tree", "#4E5B42", .95); tr.bump(tr.noise(3, 5), 1.0, .3)
+for s in (-1, 1):
+    for dist in (17, 26, 38, 50):
+        y = -15
+        while y < 150:
+            w, h, X = rnd.uniform(5, 9), rnd.uniform(3.4, 5.6), s * (dist + rnd.uniform(-2, 2))
+            if rnd.random() < .22:
+                bmt = bmesh.new(); bmesh.ops.create_icosphere(bmt, subdivisions=3, radius=rnd.uniform(1.6, 2.8))
+                for v in bmt.verts: v.co *= 1 + .16 * math.sin(v.co.x * 4 + y) * math.sin(v.co.y * 5) * math.cos(v.co.z * 4)
+                t_ = obj("tree", bmt, tr); t_.location = (X, y + 2, -2.4)
+            else:
+                box((7, w, h), (X, y + w / 2, -5 + h / 2), rnd.choice(hs), 0)
+                bmr = bmesh.new(); q = [bmr.verts.new(p) for p in ((-4, -w / 2 - .4, 0), (4, -w / 2 - .4, 0), (0, -w / 2 - .4, 1.9), (-4, w / 2 + .4, 0), (4, w / 2 + .4, 0), (0, w / 2 + .4, 1.9))]
+                for f in ((0, 1, 2), (3, 5, 4), (0, 2, 5, 3), (1, 4, 5, 2), (0, 3, 4, 1)): bmr.faces.new([q[i] for i in f])
+                ro = obj("roof", bmr, rnd.choice(rf), False); ro.location = (X, y + w / 2, -5 + h)
+                for k in range(2):
+                    if rnd.random() < .6: box((.05, 1.0, .9), (X - s * 3.52, y + w * (.3 + .4 * k), -5 + h * .62), lit if rnd.random() < .5 else dark, 0)
+            y += w + rnd.uniform(.6, 2.5)
 gr = M("ground", "#6B6F66", .95); box((900, 900, .1), (0, 150, -5), gr, 0)
 for s in (-1, 1):
     for y in range(-20, 200, 22): tube([(s * 5.5, y, -5), (s * 5.5, y, 6)], .11, dark, 3)
@@ -266,7 +287,7 @@ cam.location = (.10, .55, 1.50); cam.rotation_euler = Euler((math.radians(85), m
 cd.type = "PANO"; tgt = cd if hasattr(cd, "panorama_type") else cd.cycles
 tgt.panorama_type = "FISHEYE_EQUISOLID"; tgt.fisheye_lens = 17.5; tgt.fisheye_fov = math.pi
 cd.sensor_fit = "VERTICAL"; cd.sensor_height = 36; cd.sensor_width = 36; cd.clip_end = 2000
-cd.dof.use_dof = True; cd.dof.focus_distance = 1.1; cd.dof.aperture_fstop = 5.6
+cd.dof.use_dof = True; cd.dof.focus_distance = .56; cd.dof.aperture_fstop = 20
 
 sc.render.engine = "CYCLES"; c = sc.cycles; c.device = "CPU"; c.samples = SPP; c.use_adaptive_sampling = True; c.adaptive_threshold = .02
 c.use_denoising = True; c.max_bounces = 10; c.transmission_bounces = 8; c.sample_clamp_indirect = 6; c.volume_bounces = 1; c.caustics_refractive = False
