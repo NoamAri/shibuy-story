@@ -148,7 +148,7 @@ def mitten(loc, rot, curl=True):
     o = bpy.data.objects.new("mitten", me); sc.collection.objects.link(o); me.materials.clear(); me.materials.append(knit.m)
     for p in me.polygons: p.use_smooth = True
     sm = o.modifiers.new("s", "SMOOTH"); sm.iterations = 8; o.location = loc; o.rotation_euler = rot
-    cu = sleeve((0, 0, -.052), (0, 0, -.118), .034, .037, knit, .0014, 24, "cuff"); cu.parent = o; return o
+    cu = sleeve((0, 0, -.022), (0, 0, -.118), .027, .034, knit, .0012, 24, "cuff"); cu.parent = o; return o
 
 
 def bottle(loc, s=1.0, turn=0.):
