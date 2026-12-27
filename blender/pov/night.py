@@ -1,6 +1,6 @@
 """Same Night, the split: the girl in both worlds.  night.py bed|rinse OUT PCT SPP   (ANIM=first,last,step for a run)"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from girl import *
+from woman import *
 SIDE, OUT, PCT, SPP = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); rnd = random.Random(8)
 
 
@@ -11,16 +11,17 @@ def camera(loc, tgt, lens, focus, f=4.):
 
 if SIDE == "bed":
     # she fell asleep sitting up: coat, scarf and mittens still on. The bottle waits on the windowsill, unnoticed.
-    ANIM = bool(os.environ.get("ANIM")); g_ = girl((0, 0, 1.0), 4, head=(-9, 6, 15), lid=[.34, .68, 1.] if ANIM else 1., mouth="sleep", brow=1.5, hands={"L": ((.165, -.235, .752 - 1), (.262, .0, -.17), (-.62, -.75, -.06), (.1, -.2, 1)), "R": ((-.165, -.225, .748 - 1), (-.262, .0, -.17), (.55, -.82, -.06), (-.1, -.2, 1))})
+    g_ = woman((0, 0, 1.0), 4, head=(-9, 6, 11), looks=[dict(o=.42, sm=.05, brow=.6), dict(o=.16, sm=.05, brow=.8), dict(o=0., sm=.15, brow=.2)] if os.environ.get("ANIM") else [dict(o=0., sm=.15, brow=.2)], scarf=True, look=(-3, -8),
+               hands={"L": ((.085, -.165, -.262), (.21, .06, -.27), (-.70, -.68, -.12), (.1, -.2, 1)), "R": ((-.080, -.172, -.256), (-.21, .06, -.27), (.72, -.66, -.12), (-.1, -.2, 1))})
     linen = M("linen", "#DAD8D2", .9, 0, Sheen_Weight=.3); linen.bump(linen.noise(900, 2), .25, .0006); duv = M("duvet", "#8FA097", .92, 0, Sheen_Weight=.4); duv.bump(duv.noise(700, 2), .35, .0008)
     for sx, rz in ((-.17, .10), (.19, -.08)):   # plump pillows behind her
         def pil(x, y):
             e = max(0, 1 - abs(x / .27) ** 3.2) ** .5 * max(0, 1 - abs(y / .21) ** 3.2) ** .5; return .085 * e + .010 * e * ridges(x, y, 6, 9 + sx)
         p = grid(200, 160, .54, .42, pil, linen, "pillow"); p.location = (sx, .20, .885); p.rotation_euler = (math.radians(78), rz, 0)
     def dv(x, y):   # duvet over her legs
-        k = min(1, max(0, (.48 - y) * 6)); legs = .11 * math.exp(-((abs(x) - .085) / .075) ** 2) * min(1, max(0, (.50 - y) * 5)); return .03 + legs * k + .020 * ridges(x, y, 2.6, 3) + .003 * ridges(x, y, 8, 5)
+        k = min(1, max(0, (.48 - y) * 6)); legs = .080 * math.exp(-((abs(x) - .085) / .075) ** 2) * min(1, max(0, (.50 - y) * 5)); return .03 + legs * k + .020 * ridges(x, y, 2.6, 3) + .003 * ridges(x, y, 8, 5)
     d = grid(300, 300, 1.3, 1.2, dv, duv, "duvet"); d.location = (0, -.62, .53); d.rotation_euler = (math.radians(4), 0, 0)
-    hem = grid(260, 60, 1.3, .20, lambda x, y: .052 + .090 * math.exp(-((abs(x) - .085) / .085) ** 2) + .007 * ridges(x, y, 5, 8) - .05 * (abs(y) / .10) ** 4, linen, "hem"); hem.location = (0, -.155, .545)
+    hem = grid(260, 60, 1.3, .20, lambda x, y: .052 + .062 * math.exp(-((abs(x) - .085) / .085) ** 2) + .007 * ridges(x, y, 5, 8) - .05 * (abs(y) / .10) ** 4, linen, "hem"); hem.location = (0, -.155, .545)
     box((1.4, 1.5, .3), (0, -.55, .38), linen, .05, 6)
     wood = M("oak", "#7E5A3C", .5); wood.l(wood.ramp(wood.noise(5, 8, .6, (2, 14, 14)), [(.3, "#4E3523"), (.55, "#7A573A"), (.78, "#9A7450")]), wood.b.inputs["Base Color"]); wood.bump(wood.noise(8, 6, .6, (1, 40, 40)), .2, .001)
     for i in range(-8, 9): box((.096, .035, .86), (i * .1, .275, .74), wood, .008)
@@ -61,14 +62,15 @@ if SIDE == "bed":
     world("#33477C", .22); camera((0, -2.9, 1.46), (.0, 0, 1.41), 54, 2.85); nk = bpy.data.objects[g_["neck"]]
     def ease(a, b, s): x = min(1, max(0, (s - a) / (b - a))); return x * x * (3 - 2 * x)
     def tick(s):   # fights to keep her eyes open, nods, and she's gone
-        wear(lid=.34 if s < .85 or 1.25 <= s < 1.75 else .68 if s < 2.0 else 1.)
+        show(0 if s < .85 or 1.25 <= s < 1.75 else 1 if s < 2.0 else 2)
         n1 = ease(.55, 1.0, s) * (1 - ease(1.12, 1.3, s)); n2 = ease(1.75, 2.35, s); dip = math.exp(-5 * max(0, s - 2.35)) * math.sin(11 * max(0, s - 2.35)); br = math.sin(max(0, s - 2.2) * 2.1)
         nk.rotation_euler = Euler((math.radians(1 + 6 * n1 + 8 * n2 + 2.2 * dip + .7 * br * n2), math.radians(2 + 3 * n1 + 13 * n2 + 1.5 * dip), math.radians(2 + 4 * n2))); g_.scale = (1, 1, 1 + .006 * br * n2)
         for k, (o, p0) in enumerate(FL): q_ = (p0.y + 2.9) / 3.3; lo = 1.3 + .05 * q_; o.location = (p0.x + .03 * math.sin(s * 1.6 + k), p0.y, lo + (p0.z - lo - (.16 + .05 * (k % 5)) * q_ * s) % (.95 * q_))
     shoot(OUT, 540, 1920, PCT, SPP, .95, tick)
 else:
     # she rinses: sweater on, mittens off, head tipped back, bubbles rising to the lantern
-    rt = girl((.0, 0, 1.0), -10, head=(21, 14, -5), lid=[1., .12] if os.environ.get("ANIM") else 1., mouth=["gargle", "smile"] if os.environ.get("ANIM") else "gargle", brow=1., home=True, scarf=False, mitts="cup", hands={"L": ((.120, -.165, -.135), (.255, -.05, -.27), (-.55, -.45, .30), (0, 0, 1)), "R": ((-.17, -.16, -.40), (-.255, .0, -.22), (.2, -.9, -.2), (0, 0, 1))})
+    rt = woman((.0, 0, 1.0), -10, head=(17, 12, -5), looks=[dict(o=0., sm=.4, op=.85, brow=1.), dict(o=.92, sm=1.1, brow=.4)] if os.environ.get("ANIM") else [dict(o=0., sm=.4, op=.85, brow=1.)], home=True, look=(-2, 0),
+               hands={"L": ((.082, -.165, -.200), (.19, .02, -.34), (-.62, -.50, .25), (0, 0, 1), "cup"), "R": ((-.150, -.090, -.440), (-.20, .06, -.26), (0, -.3, -1), (-1, 0, 0))})
     bpy.context.view_layer.update(); cc = rt.matrix_world @ Vector(rt["cup"]); cup(cc, 1.42, .55)
     tile = M("tile", "#A9BCA8", .12, 0, Coat_Weight=.6, Coat_Roughness=.05)
     oi = tile.n("ShaderNodeObjectInfo"); tile.l(tile.ramp(oi.outputs["Random"], [(0, "#7F9A84"), (.35, "#9BB29E"), (.7, "#B4C6B3"), (1, "#CBD6C6")]), tile.b.inputs["Base Color"]); tile.bump(tile.noise(38, 3), .35, .004)
@@ -99,7 +101,7 @@ else:
     def ease(a, b, s): x = min(1, max(0, (s - a) / (b - a))); return x * x * (3 - 2 * x)
     def tick(s):   # head back, gargle, then down again with a smile
         up = ease(.15, .65, s) * (1 - ease(3.15, 3.6, s)); on = ease(.6, .8, s) * (1 - ease(2.95, 3.15, s)); f = round(s * 12)
-        wear(lid=.12 if s < .4 or s >= 3.45 else 1., mouth="smile" if s < .4 or s >= 3.3 else "gargle")
+        show(1 if s < .4 or s >= 3.35 else 0)
         nk.rotation_euler = Euler((math.radians(-(2 + 19 * up) + on * (.9 if f % 2 else -.9)), math.radians(-5 * up + on * (.8 if f % 4 < 2 else -.8) + 3 * ease(3.3, 3.7, s)), math.radians(14 - 6 * ease(3.2, 3.7, s))))
         for k, (o, t0, a, r) in enumerate(BUB):
             born = .75 + 2.2 * ((k * .381) % 1); age = s - born; t = age / 1.5; sp_ = .010 + .13 * max(0, t) ** .8; vis = 0 < t < 1 and t < .75 + .25 * ((k * .7) % 1)
